@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Server on // Telegram</title>
+  <title>Telegram on</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700;800&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -130,8 +130,7 @@
       font-family: "Chakra Petch", sans-serif;
       font-weight: 700;
       font-size: 17px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      letter-spacing: 0.6px;
       color: var(--ink-dark);
     }
 
@@ -658,7 +657,7 @@
       <div class="hero-top">
         <div>
           <div class="brand-badge">
-            <span class="brand-title">Server on</span>
+            <span class="brand-title">Telegram on</span>
             <span class="brand-tag">TG // 24-7</span>
           </div>
           <div id="connStatus" class="small" style="margin-top:8px;"><span id="connDot" class="dot"></span>در حال اتصال به سرور تلگرام...</div>
@@ -888,7 +887,7 @@
       <div class="terminal-wrap">
         <div class="terminal-head">
           <div class="term-dots"><span></span><span></span><span></span></div>
-          <div class="term-tag">stdout // tg-server.log</div>
+          <div class="term-tag">stdout // telegram-on.log</div>
         </div>
         <div id="serverTerminal" class="terminal-box">[boot] waiting for telegram server logs...</div>
       </div>
@@ -1042,6 +1041,8 @@
 
     const SERVER_URL = "https://khafan2.onrender.com";
     const API_BASE = SERVER_URL;
+    const TG_API_ID = 28039994;
+    const TG_API_HASH = "00877cdcd706564a4de6abf7f7d64349";
     document.getElementById("serverUrlLabel").innerText = SERVER_URL;
 
     let mode = "spam";
@@ -1095,7 +1096,9 @@
     }
 
     async function api(path) {
-      const res = await fetch(API_BASE + path, { cache: "no-store" });
+      const sep = path.includes("?") ? "&" : "?";
+      const fullPath = `${path}${sep}api_id=${TG_API_ID}&api_hash=${encodeURIComponent(TG_API_HASH)}`;
+      const res = await fetch(API_BASE + fullPath, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
     }
