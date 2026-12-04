@@ -663,9 +663,17 @@
           <div id="connStatus" class="small" style="margin-top:8px;"><span id="connDot" class="dot"></span>در حال اتصال به سرور تلگرام...</div>
         </div>
         <div class="server-url-pill">
-          میزبان: <span dir="ltr" id="serverUrlLabel">https://khafan2.onrender.com</span>
+          میزبان: <span dir="ltr" id="serverUrlLabel">https://Dadada.onrender.com</span>
         </div>
       </div>
+
+      <label style="margin-top:10px;">آدرس سرور (قابل تغییر دستی):</label>
+      <div class="row" style="margin-top:0;">
+        <input id="serverUrlInp" type="text" dir="ltr" placeholder="https://Dadada.onrender.com" style="flex:1;" />
+        <button type="button" class="mini btn-yellow" onclick="applyServerUrl()">ذخیره سرور</button>
+        <button type="button" class="mini btn-dark" onclick="resetServerUrl()">پیش‌فرض</button>
+      </div>
+      <div id="serverUrlMsg" class="small"></div>
 
       <div class="telemetry-strip">
         <div class="tel-cell">
@@ -1039,11 +1047,53 @@
       requestAnimationFrame(frame);
     })();
 
-    const SERVER_URL = "https://khafan2.onrender.com";
-    const API_BASE = SERVER_URL;
+    const DEFAULT_SERVER_URL = "https://Dadada.onrender.com";
+    const SERVER_STORAGE_KEY = "telegram_on_server_url";
     const TG_API_ID = 28039994;
     const TG_API_HASH = "00877cdcd706564a4de6abf7f7d64349";
-    document.getElementById("serverUrlLabel").innerText = SERVER_URL;
+
+    function normalizeServerUrl(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return DEFAULT_SERVER_URL;
+      if (!/^https?:\/\//i.test(s)) {
+        s = "https://" + s;
+      }
+      return s.replace(/\/+$/, "");
+    }
+
+    let SERVER_URL = normalizeServerUrl(localStorage.getItem(SERVER_STORAGE_KEY) || DEFAULT_SERVER_URL);
+    let API_BASE = SERVER_URL;
+
+    function syncServerUrlUi(msgText) {
+      document.getElementById("serverUrlLabel").innerText = SERVER_URL;
+      document.getElementById("serverUrlInp").value = SERVER_URL;
+      if (msgText !== undefined) {
+        document.getElementById("serverUrlMsg").innerText = msgText;
+      }
+    }
+
+    async function applyServerUrl() {
+      const inpVal = document.getElementById("serverUrlInp").value.trim();
+      if (!inpVal) {
+        document.getElementById("serverUrlMsg").innerText = "لطفاً آدرس سرور را وارد کنید.";
+        return;
+      }
+      SERVER_URL = normalizeServerUrl(inpVal);
+      API_BASE = SERVER_URL;
+      localStorage.setItem(SERVER_STORAGE_KEY, SERVER_URL);
+      syncServerUrlUi(`سرور روی ${SERVER_URL} تنظیم شد.`);
+      await pollState();
+    }
+
+    async function resetServerUrl() {
+      SERVER_URL = DEFAULT_SERVER_URL;
+      API_BASE = SERVER_URL;
+      localStorage.setItem(SERVER_STORAGE_KEY, SERVER_URL);
+      syncServerUrlUi(`به آدرس پیش‌فرض (${DEFAULT_SERVER_URL}) برگشت.`);
+      await pollState();
+    }
+
+    syncServerUrlUi("");
 
     let mode = "spam";
     let isPolling = false;
