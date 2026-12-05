@@ -84,59 +84,20 @@
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
     }
 
-    button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-soft { background: #1e293b; color: #e2e8f0; }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-    }
-
-    .btn-dark {
-      background: #0f172a;
-      color: #fff;
-    }
-
-    .btn-soft {
-      background: #1e293b;
-      color: #e2e8f0;
-    }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .metric-box {
-      background: #101d34;
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
-
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    .metric-box { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; text-align: center; }
     .metric-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
     .metric-val { font-size: 15px; font-weight: bold; color: #60a5fa; }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .stat-box {
-      background: #101d34;
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px 8px; text-align: center; }
     .stat-num { font-size: 20px; font-weight: bold; color: #fff; }
     .stat-title { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
@@ -179,22 +140,10 @@
       margin-bottom: 12px;
     }
 
-    .tab-btn {
-      padding: 9px 6px;
-      font-size: 12px;
-      background: transparent;
-      color: var(--text-muted);
-      border-radius: 10px;
-    }
-
+    .tab-btn { padding: 9px 6px; font-size: 12px; background: transparent; color: var(--text-muted); border-radius: 10px; }
     .tab-btn.active { background: #ffffff; color: var(--text-dark); }
 
-    .search-wrap {
-      position: relative;
-      flex: 1.35;
-      min-width: 130px;
-    }
-
+    .search-wrap { position: relative; flex: 1.35; min-width: 130px; }
     .search-drop {
       position: absolute;
       top: 100%;
@@ -208,29 +157,13 @@
       max-height: 220px;
       overflow-y: auto;
       display: none;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
     }
-
-    .search-item {
-      padding: 9px 11px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      cursor: pointer;
-      font-size: 12px;
-    }
-
+    .search-item { padding: 9px 11px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); cursor: pointer; font-size: 12px; }
     .search-item:last-child { border-bottom: none; }
     .search-item:hover { background: #162a4d; }
     .search-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-    .job-card {
-      background: #101d34;
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 10px;
-      margin-top: 8px;
-      font-size: 12px;
-    }
-
+    .job-card { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .log-box {
       background: #050912;
       border: 1px solid var(--border-soft);
@@ -245,7 +178,6 @@
       direction: ltr;
       text-align: left;
     }
-
     .small-note { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
   </style>
 </head>
@@ -261,33 +193,15 @@
       <div id="serverNotice" class="small-note">سرور روی https://pipi-tqna.onrender.com تنظیم شد.</div>
 
       <div class="metrics" style="margin-top: 10px;">
-        <div class="metric-box">
-          <div class="metric-label">PING // RTT</div>
-          <div id="pingVal" class="metric-val">-- ms</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">SERVER CPU</div>
-          <div id="cpuVal" class="metric-val">--%</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">MEMORY RAM</div>
-          <div id="ramVal" class="metric-val">--%</div>
-        </div>
+        <div class="metric-box"><div class="metric-label">PING // RTT</div><div id="pingVal" class="metric-val">-- ms</div></div>
+        <div class="metric-box"><div class="metric-label">SERVER CPU</div><div id="cpuVal" class="metric-val">--%</div></div>
+        <div class="metric-box"><div class="metric-label">MEMORY RAM</div><div id="ramVal" class="metric-val">--%</div></div>
       </div>
 
       <div class="stats-grid">
-        <div class="stat-box">
-          <div id="accCountVal" class="stat-num">0</div>
-          <div class="stat-title">اکانت تلگرام</div>
-        </div>
-        <div class="stat-box">
-          <div id="activeJobsVal" class="stat-num">0</div>
-          <div class="stat-title">تسک فعال</div>
-        </div>
-        <div class="stat-box">
-          <div id="okSentVal" class="stat-num">0</div>
-          <div class="stat-title">ارسال موفق</div>
-        </div>
+        <div class="stat-box"><div id="accCountVal" class="stat-num">0</div><div class="stat-title">اکانت تلگرام</div></div>
+        <div class="stat-box"><div id="activeJobsVal" class="stat-num">0</div><div class="stat-title">تسک فعال</div></div>
+        <div class="stat-box"><div id="okSentVal" class="stat-num">0</div><div class="stat-title">ارسال موفق</div></div>
       </div>
     </div>
 
@@ -343,32 +257,23 @@
       <div id="actionFormArea">
         <div class="field-group">
           <label class="field-label" for="targetInput">مقصد ارسال پیام (یوزرنیم، لینک یا آیدی):</label>
-          <input id="targetInput" type="text" list="chatsDatalist" placeholder="گروه یا پی‌وی را انتخاب یا وارد کنید" />
-          <datalist id="chatsDatalist"></datalist>
+          <input id="targetInput" type="text" placeholder="گروه یا پی‌وی را انتخاب یا وارد کنید" />
         </div>
 
         <div id="linkSourceGroup" class="field-group" style="display: none;">
           <label class="field-label" for="msgLinkInput">لینک پیام تلگرام:</label>
-          <div class="row">
-            <input id="msgLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/channel/123" />
-            <button class="btn-soft" onclick="fetchMsgFromLink()">خواندن پیام</button>
-          </div>
+          <input id="msgLinkInput" type="text" placeholder="https://t.me/channel/123" />
         </div>
 
         <div id="textInputGroup" class="field-group">
-          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-            <label class="field-label" style="margin: 0;">متن‌ها:</label>
-            <button class="btn-soft" style="padding: 6px 10px; font-size: 11px;" onclick="addExtraTextBox()">+ افزودن متن جدید</button>
-          </div>
-          <div id="textsContainer">
-            <textarea class="msg-text-box" rows="2" placeholder="متن را وارد کنید..."></textarea>
-          </div>
+          <label class="field-label">متن‌ها (برای چند متن با ||| جدا کنید):</label>
+          <textarea id="msgTextInput" rows="2" placeholder="متن را وارد کنید..."></textarea>
         </div>
 
         <div class="row" style="margin-bottom: 10px;">
           <div style="flex: 1; min-width: 120px;">
             <label class="field-label" for="delaySecInput">فاصله (ثانیه):</label>
-            <input id="delaySecInput" type="number" step="0.1" min="0.2" value="1.5" />
+            <input id="delaySecInput" type="number" step="0.5" min="0.5" value="1.5" />
           </div>
           <div style="flex: 1; min-width: 120px;">
             <label class="field-label" for="maxCountInput">تعداد (0 = نامحدود):</label>
@@ -385,7 +290,7 @@
           <div class="row">
             <input id="remoteLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/+xxxx یا @username" />
             <button class="btn-soft" onclick="inspectRemoteLink()">بررسی</button>
-            <button class="btn-primary" onclick="joinAllAccounts()">عضویت همه</button>
+            <button class="btn-primary" onclick="joinAllAccounts()">عضویت</button>
           </div>
         </div>
         <div id="remoteResultBox" class="small-note"></div>
@@ -409,10 +314,7 @@
   <script>
     const DEFAULT_SERVER = "https://pipi-tqna.onrender.com";
     let currentTab = "spam";
-    let isSendingCode = false;
-    let lastLocalAuthStatus = "";
-    let lastLocalAuthType = "";
-    let localAuthUntil = 0;
+    let isBusyAuth = false;
     let filteredChats = [];
     let lastSearchMatches = [];
 
@@ -430,24 +332,21 @@
 
     function saveServerUrl() {
       setServerBase(document.getElementById("serverUrlInput").value);
-      pollState(true);
+      pollState();
     }
 
     function resetServerUrl() {
       setServerBase(DEFAULT_SERVER);
-      pollState(true);
+      pollState();
     }
 
-    function setAuthMessage(msg, type = "", lockMs = 15000) {
+    function setAuthBox(msg, cls = "") {
       const box = document.getElementById("authMsgBox");
       box.textContent = msg;
-      box.className = "auth-status" + (type ? " " + type : "");
-      lastLocalAuthStatus = msg;
-      lastLocalAuthType = type;
-      localAuthUntil = Date.now() + lockMs;
+      box.className = "auth-status" + (cls ? " " + cls : "");
     }
 
-    async function apiGet(path, timeoutMs = 40000) {
+    async function apiGet(path, timeoutMs = 35000) {
       const base = getServerBase();
       const sep = path.includes("?") ? "&" : "?";
       const url = base + path + sep + "_t=" + Date.now();
@@ -457,19 +356,13 @@
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
         const text = await res.text();
         let data = {};
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          throw new Error("پاسخ غیر JSON از سرور: " + text.slice(0, 120));
+        try { data = JSON.parse(text); } catch (_) {
+          throw new Error("پاسخ نامعتبر از سرور");
         }
-        if (!res.ok) {
-          throw new Error(data.msg || ("خطای HTTP " + res.status));
-        }
+        if (!res.ok) throw new Error(data.msg || ("HTTP " + res.status));
         return data;
       } catch (err) {
-        if (err.name === "AbortError") {
-          throw new Error("مهلت زمانی درخواست به سرور تمام شد (Timeout). سرور ممکن است در حال بیدار شدن باشد.");
-        }
+        if (err.name === "AbortError") throw new Error("مهلت زمانی درخواست تمام شد.");
         throw err;
       } finally {
         clearTimeout(timer);
@@ -477,86 +370,56 @@
     }
 
     async function sendPhoneCode() {
-      if (isSendingCode) return;
+      if (isBusyAuth) return;
       const phone = document.getElementById("phoneInput").value.trim();
       if (!phone) {
-        setAuthMessage("ابتدا شماره تلفن تلگرام را وارد کنید.", "err", 8000);
+        setAuthBox("شماره تلفن معتبر نیست.", "err");
         return;
       }
-
-      isSendingCode = true;
-      const btn = document.getElementById("sendCodeBtn");
-      btn.disabled = true;
-      setAuthMessage("در حال ارسال درخواست کد به سرور و تلگرام...", "", 45000);
-
+      isBusyAuth = true;
+      document.getElementById("sendCodeBtn").disabled = true;
+      setAuthBox("در حال ارسال کد به " + phone + "...");
       try {
-        const data = await apiGet("/api/send_phone?phone=" + encodeURIComponent(phone), 40000);
-        const msg = data.msg || data.auth_msg || "پاسخ بدون پیام از سرور";
-        if (data.ok) {
-          setAuthMessage(msg, "ok", 120000);
-          document.getElementById("codeInput").focus();
-        } else {
-          setAuthMessage(msg, "err", 120000);
-        }
-        await pollState(true);
+        const d = await apiGet("/api/send_phone?phone=" + encodeURIComponent(phone));
+        setAuthBox(d.msg || "", d.ok ? "ok" : "err");
       } catch (err) {
-        setAuthMessage("خطا در ارسال کد: " + (err.message || err), "err", 120000);
+        setAuthBox("خطا در ارسال کد: " + err.message, "err");
       } finally {
-        isSendingCode = false;
-        btn.disabled = false;
+        isBusyAuth = false;
+        document.getElementById("sendCodeBtn").disabled = false;
       }
     }
 
     async function verifyTgCode() {
+      if (isBusyAuth) return;
       const code = document.getElementById("codeInput").value.trim();
-      const pass2fa = document.getElementById("pass2faInput").value.trim();
-      if (!code && !pass2fa) {
-        setAuthMessage("کد ۵ رقمی تلگرام یا رمز دومرحله‌ای را وارد کنید.", "err", 8000);
+      const pw = document.getElementById("pass2faInput").value.trim();
+      if (!code && !pw) {
+        setAuthBox("کد تایید یا رمز دومرحله‌ای را وارد کنید.", "err");
         return;
       }
-
-      const btn = document.getElementById("verifyCodeBtn");
-      btn.disabled = true;
-      setAuthMessage("در حال تایید کد در تلگرام...", "", 40000);
-
+      isBusyAuth = true;
+      document.getElementById("verifyCodeBtn").disabled = true;
+      setAuthBox("در حال تایید کد...");
       try {
-        const q = "/api/verify_code?code=" + encodeURIComponent(code) + "&password=" + encodeURIComponent(pass2fa);
-        const data = await apiGet(q, 40000);
-        const msg = data.msg || data.auth_msg || "";
-        if (data.need_2fa) {
+        const d = await apiGet("/api/verify_code?code=" + encodeURIComponent(code) + "&password=" + encodeURIComponent(pw));
+        if (d.need_2fa) {
           document.getElementById("pass2faGroup").style.display = "block";
-          setAuthMessage(msg || "رمز دومرحله‌ای را وارد کنید.", "err", 120000);
-        } else if (data.ok) {
+          setAuthBox(d.msg || "رمز دومرحله‌ای را وارد کنید.", "err");
+        } else if (d.ok) {
           document.getElementById("pass2faGroup").style.display = "none";
           document.getElementById("codeInput").value = "";
           document.getElementById("pass2faInput").value = "";
-          setAuthMessage(msg || "اکانت با موفقیت متصل شد.", "ok", 60000);
+          setAuthBox(d.msg || "متصل شد.", "ok");
         } else {
-          setAuthMessage(msg || "تایید کد ناموفق بود.", "err", 120000);
+          setAuthBox(d.msg || "خطا در تایید کد.", "err");
         }
-        await pollState(true);
+        await pollState();
       } catch (err) {
-        setAuthMessage("خطا در تایید کد: " + (err.message || err), "err", 120000);
+        setAuthBox("خطا در تایید کد: " + err.message, "err");
       } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function switchAcc(key) {
-      try {
-        await apiGet("/api/switch_account?key=" + encodeURIComponent(key), 15000);
-        await pollState(true);
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا در تغییر اکانت: " + err.message;
-      }
-    }
-
-    async function delAcc(index) {
-      try {
-        await apiGet("/api/del_account?index=" + index, 15000);
-        await pollState(true);
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا در حذف اکانت: " + err.message;
+        isBusyAuth = false;
+        document.getElementById("verifyCodeBtn").disabled = false;
       }
     }
 
@@ -568,49 +431,20 @@
       document.getElementById("remoteArea").style.display = tab === "remote" ? "block" : "none";
       document.getElementById("actionFormArea").style.display = tab === "remote" ? "none" : "block";
       document.getElementById("linkSourceGroup").style.display = (tab === "forward" || tab === "reply") ? "block" : "none";
-    }
-
-    function addExtraTextBox() {
-      const container = document.getElementById("textsContainer");
-      const ta = document.createElement("textarea");
-      ta.className = "msg-text-box";
-      ta.rows = 2;
-      ta.style.marginTop = "6px";
-      ta.placeholder = "متن جایگزین دیگر...";
-      container.appendChild(ta);
-    }
-
-    function collectTexts() {
-      return Array.from(document.querySelectorAll(".msg-text-box"))
-        .map((el) => el.value.trim())
-        .filter(Boolean);
+      document.getElementById("textInputGroup").style.display = (tab === "spam" || tab === "reply") ? "block" : "none";
     }
 
     async function loadChats(kind) {
       try {
-        const list = await apiGet("/api/groups?kind=" + encodeURIComponent(kind), 15000);
+        const list = await apiGet("/api/groups?kind=" + encodeURIComponent(kind), 25000);
         const arr = Array.isArray(list) ? list : [];
-        // تضمین سمت کلاینت: در دریافت گروه فقط group و در دریافت شخصی فقط private بماند
-        filteredChats = arr.filter((item) => {
-          const k = String(item.kind || "").toLowerCase();
-          return kind === "group" ? k === "group" : k === "private";
-        });
-
-        const dl = document.getElementById("chatsDatalist");
-        dl.innerHTML = "";
-        filteredChats.forEach((item) => {
-          const opt = document.createElement("option");
-          opt.value = item.id;
-          opt.label = item.name;
-          dl.appendChild(opt);
-        });
-
-        const label = kind === "group" ? "گروه" : "چت شخصی";
-        document.getElementById("actionMsg").textContent = `${filteredChats.length} ${label} دریافت شد. در «جست‌وجو» حرف اول را تایپ کنید.`;
+        filteredChats = arr.filter((x) => (kind === "group" ? x.kind === "group" : x.kind === "private"));
+        document.getElementById("actionMsg").textContent =
+          (kind === "group" ? "تعداد گروه‌ها: " : "تعداد چت‌های شخصی: ") + filteredChats.length;
         document.getElementById("chatSearchInput").value = "";
         onChatSearch();
       } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا در دریافت لیست چت‌ها: " + err.message;
+        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
       }
     }
 
@@ -622,20 +456,14 @@
         return;
       }
       const matches = q
-        ? filteredChats.filter((it) => {
-            const name = String(it.name || "").toLowerCase();
-            const idStr = String(it.id || "").toLowerCase();
-            return name.includes(q) || idStr.includes(q);
-          })
+        ? filteredChats.filter((it) => String(it.name || "").toLowerCase().includes(q) || String(it.id || "").toLowerCase().includes(q))
         : filteredChats.slice(0, 25);
-
       lastSearchMatches = matches.slice(0, 25);
       if (!lastSearchMatches.length) {
         drop.innerHTML = '<div class="search-item"><div class="search-sub">موردی پیدا نشد.</div></div>';
         drop.style.display = "block";
         return;
       }
-
       drop.innerHTML = lastSearchMatches.map((it, idx) => `
         <div class="search-item" onclick="selectSearchedChat(${idx})">
           <div><strong>${escapeHtml(it.name || it.id)}</strong></div>
@@ -646,19 +474,10 @@
     }
 
     function selectSearchedChat(idx) {
-      const item = lastSearchMatches[idx];
-      if (!item) return;
-      const targetEl = document.getElementById("targetInput");
-      const val = String(item.id || "").trim();
-      const cur = targetEl.value.trim();
-      if (!cur) {
-        targetEl.value = val;
-      } else {
-        const parts = cur.split(",").map((x) => x.trim()).filter(Boolean);
-        if (!parts.includes(val)) parts.push(val);
-        targetEl.value = parts.join(", ");
-      }
-      document.getElementById("chatSearchInput").value = item.name || val;
+      const it = lastSearchMatches[idx];
+      if (!it) return;
+      document.getElementById("targetInput").value = String(it.id);
+      document.getElementById("chatSearchInput").value = it.name || String(it.id);
       document.getElementById("chatSearchDrop").style.display = "none";
     }
 
@@ -672,46 +491,21 @@
       return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
-    async function fetchMsgFromLink() {
-      const link = document.getElementById("msgLinkInput").value.trim();
-      if (!link) return;
+    async function createJob() {
+      const q = new URLSearchParams({
+        mode: currentTab,
+        targets: document.getElementById("targetInput").value.trim(),
+        link: document.getElementById("msgLinkInput").value.trim(),
+        texts: document.getElementById("msgTextInput").value,
+        delay_sec: document.getElementById("delaySecInput").value || "1.5",
+        max_count: document.getElementById("maxCountInput").value || "0",
+      });
       try {
-        const res = await apiGet("/api/fetch_msg?link=" + encodeURIComponent(link), 18000);
-        if (res.ok) {
-          const firstBox = document.querySelector(".msg-text-box");
-          if (firstBox && res.text) firstBox.value = res.text;
-          document.getElementById("actionMsg").textContent = res.source_label || "پیام خوانده شد.";
-        } else {
-          document.getElementById("actionMsg").textContent = res.msg || "خطا در خواندن پیام.";
-        }
+        const res = await apiGet("/api/add_job?" + q.toString(), 20000);
+        document.getElementById("actionMsg").textContent = res.msg || "";
+        await pollState();
       } catch (err) {
         document.getElementById("actionMsg").textContent = "خطا: " + err.message;
-      }
-    }
-
-    async function createJob() {
-      const target = document.getElementById("targetInput").value.trim();
-      const link = document.getElementById("msgLinkInput").value.trim();
-      const delay = document.getElementById("delaySecInput").value.trim() || "1.5";
-      const count = document.getElementById("maxCountInput").value.trim() || "0";
-      const texts = collectTexts();
-
-      const params = new URLSearchParams({
-        mode: currentTab,
-        targets: target,
-        link: link,
-        payload: texts[0] || "",
-        texts: texts.join("\n|||\n"),
-        delay_sec: delay,
-        max_count: count,
-      });
-
-      try {
-        const res = await apiGet("/api/add_job?" + params.toString(), 20000);
-        document.getElementById("actionMsg").textContent = res.msg || "";
-        await pollState(true);
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا در ثبت تسک: " + err.message;
       }
     }
 
@@ -719,7 +513,7 @@
       const link = document.getElementById("remoteLinkInput").value.trim();
       if (!link) return;
       try {
-        const res = await apiGet("/api/remote_inspect?link=" + encodeURIComponent(link), 18000);
+        const res = await apiGet("/api/remote_inspect?link=" + encodeURIComponent(link), 20000);
         document.getElementById("remoteResultBox").textContent = res.ok
           ? `${res.type_label}: ${res.title} (${res.members_count} عضو)`
           : (res.msg || "خطا");
@@ -734,8 +528,8 @@
       try {
         const res = await apiGet("/api/remote_join_all?link=" + encodeURIComponent(link), 25000);
         if (res.ok) {
-          const lines = (res.results || []).map((r) => `${r.name}: ${r.status} (${r.ms}ms)`);
-          document.getElementById("remoteResultBox").textContent = `موفق ${res.ok_count}/${res.total} در ${res.total_ms}ms\n` + lines.join("\n");
+          const lines = (res.results || []).map((r) => `${r.name}: ${r.status}`);
+          document.getElementById("remoteResultBox").textContent = lines.join("\n");
         } else {
           document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
         }
@@ -747,14 +541,14 @@
     async function jobCtrl(id, act) {
       try {
         await apiGet("/api/job_ctrl?id=" + encodeURIComponent(id) + "&act=" + encodeURIComponent(act), 15000);
-        await pollState(true);
+        await pollState();
       } catch (_) {}
     }
 
     async function clearServerLogs() {
       try {
         await apiGet("/api/clear_logs", 10000);
-        await pollState(true);
+        await pollState();
       } catch (_) {}
     }
 
@@ -774,34 +568,18 @@
       document.getElementById("activeJobsVal").textContent = activeCnt;
       document.getElementById("okSentVal").textContent = okTotal;
 
-      const box = document.getElementById("authMsgBox");
-      if (!isSendingCode) {
-        if (Date.now() < localAuthUntil && lastLocalAuthStatus) {
-          box.textContent = lastLocalAuthStatus;
-          box.className = "auth-status" + (lastLocalAuthType ? " " + lastLocalAuthType : "");
-        } else if (s.auth_msg && s.auth_msg !== "آماده ورود شماره تلگرام") {
-          box.textContent = s.auth_msg;
-          box.className = "auth-status" + (s.tg_connected ? " ok" : "");
-        } else if (!lastLocalAuthStatus) {
-          box.textContent = s.auth_msg || "آماده ورود شماره تلگرام";
-          box.className = "auth-status";
-        }
+      if (!isBusyAuth && s.auth_msg) {
+        setAuthBox(s.auth_msg, s.tg_connected ? "ok" : "");
       }
 
       const accContainer = document.getElementById("accountsList");
       if (!accs.length) {
         accContainer.textContent = "اکانتی ثبت نشده است.";
       } else {
-        accContainer.innerHTML = accs.map((a, i) => `
+        accContainer.innerHTML = accs.map((a) => `
           <div class="acc-item">
-            <div>
-              <strong>${a.name || a.phone}</strong> (${a.phone})
-              <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
-            </div>
-            <div class="row">
-              ${!a.active ? `<button class="btn-soft" style="padding:5px 9px;font-size:11px;" onclick="switchAcc('${a.key}')">فعال</button>` : `<span style="font-size:11px;color:#2563eb;">فعال</span>`}
-              <button class="btn-dark" style="padding:5px 9px;font-size:11px;" onclick="delAcc(${i})">حذف</button>
-            </div>
+            <div><strong>${escapeHtml(a.name || a.phone)}</strong> (${escapeHtml(a.phone)})</div>
+            <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
           </div>
         `).join("");
       }
@@ -816,7 +594,7 @@
               <strong>#${j.id} (${j.mode})</strong>
               <span>موفق: ${j.ok || 0} | خطا: ${j.fail || 0}</span>
             </div>
-            <div class="small-note">وضعیت: ${j.heal_state || (j.running ? "فعال" : "متوقف")} ${j.last_error ? "| " + j.last_error : ""}</div>
+            <div class="small-note">وضعیت: ${j.heal_state || ""} ${j.last_error ? "| " + j.last_error : ""}</div>
             <div class="row" style="margin-top:8px;">
               <button class="btn-soft" style="padding:5px 10px;font-size:11px;" onclick="jobCtrl('${j.id}','toggle')">${j.running ? "توقف" : "ادامه"}</button>
               <button class="btn-dark" style="padding:5px 10px;font-size:11px;" onclick="jobCtrl('${j.id}','delete')">حذف</button>
@@ -829,22 +607,18 @@
       document.getElementById("serverLogsBox").textContent = logs.length ? logs.join("\n") : "No logs yet.";
     }
 
-    async function pollState(force = false) {
-      if (isSendingCode && !force) return;
+    async function pollState() {
+      if (isBusyAuth) return;
       try {
         const data = await apiGet("/api/state", 15000);
         renderState(data);
-      } catch (err) {
-        if (!isSendingCode && Date.now() >= localAuthUntil) {
-          document.getElementById("pingVal").textContent = "خطا";
-        }
-      }
+      } catch (_) {}
     }
 
     document.getElementById("serverUrlInput").value = getServerBase();
     document.getElementById("serverNotice").textContent = "سرور روی " + getServerBase() + " تنظیم شد.";
-    pollState(true);
-    setInterval(() => pollState(false), 3000);
+    pollState();
+    setInterval(pollState, 3000);
   </script>
 </body>
 </html>
