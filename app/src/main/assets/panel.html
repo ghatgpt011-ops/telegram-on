@@ -271,7 +271,7 @@
       </div>
 
       <div class="tabs">
-        <button id="tab-spam" class="tab-btn active" onclick="switchTab('spam')">اس‌ام‌اس</button>
+        <button id="tab-spam" class="tab-btn active" onclick="switchTab('spam')">ارسال پیام</button>
         <button id="tab-forward" class="tab-btn" onclick="switchTab('forward')">فوروارد</button>
         <button id="tab-reply" class="tab-btn" onclick="switchTab('reply')">ریپلای</button>
         <button id="tab-responder" class="tab-btn" onclick="switchTab('responder')">پاسخگو</button>
@@ -431,6 +431,7 @@
 
   <script>
     const DEFAULT_SERVER = "https://pipi-tqna.onrender.com";
+    const MODE_LABELS = { spam: "ارسال پیام", forward: "فوروارد", reply: "ریپلای" };
     let currentTab = "spam";
     let activeAccKey = "";
     let userbotEnabled = false;
@@ -955,7 +956,7 @@
         jobsContainer.innerHTML = jobsList.map((j) => `
           <div class="job-card">
             <div class="row" style="justify-content:space-between;">
-              <strong>#${j.id} (${j.mode}) — ${escapeHtml(j.acc_label || j.acc_key || '')}</strong>
+              <strong>#${j.id} (${escapeHtml(MODE_LABELS[j.mode] || j.mode)}) — ${escapeHtml(j.acc_label || j.acc_key || '')}</strong>
               <span>موفق: ${j.ok || 0} | خطا: ${j.fail || 0}</span>
             </div>
             <div class="small-note">وضعیت: ${j.heal_state || ""} ${j.last_error ? "| " + j.last_error : ""}</div>
