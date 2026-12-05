@@ -382,7 +382,7 @@
 
       <div id="remoteArea" style="display: none;">
         <div class="field-group">
-          <label class="field-label" for="remoteLinkInput">لینک گروه عمومی یا خصوصی:</label>
+          <label class="field-label" for="remoteLinkInput">لینک دعوت گروه یا یوزرنیم:</label>
           <div class="row">
             <input id="remoteLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/+xxxx یا @username" />
             <button class="btn-soft" onclick="inspectRemoteLink()">بررسی</button>
@@ -398,7 +398,7 @@
         </div>
 
         <div style="margin-top: 10px;">
-          <button id="joinAllBtn" class="btn-primary" style="width: 100%;" onclick="joinAllAccounts()" disabled>عضویت همه اکانت‌ها</button>
+          <button id="joinAllBtn" class="btn-primary" style="width: 100%;" onclick="joinAllAccounts()" disabled>عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت</button>
         </div>
 
         <div id="remoteResultBox" class="small-note" style="white-space: pre-wrap;"></div>
@@ -830,7 +830,7 @@
       if (confirmed) {
         verifiedRemoteLink = document.getElementById("remoteLinkInput").value.trim();
         document.getElementById("joinAllBtn").disabled = false;
-        document.getElementById("remoteResultBox").textContent = "تایید شد. «عضویت همه اکانت‌ها» را بزنید.";
+        document.getElementById("remoteResultBox").textContent = "تایید شد. «عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت» را بزنید.";
       } else {
         verifiedRemoteLink = "";
         document.getElementById("joinAllBtn").disabled = true;
@@ -841,13 +841,13 @@
     async function joinAllAccounts() {
       const link = verifiedRemoteLink || document.getElementById("remoteLinkInput").value.trim();
       if (!link) return;
-      document.getElementById("remoteResultBox").textContent = "در حال عضویت همه اکانت‌ها...";
+      document.getElementById("remoteResultBox").textContent = "در حال عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت...";
       try {
         const res = await apiGet("/api/remote_join_all?link=" + encodeURIComponent(link), 45000);
         if (res.ok) {
           const lines = (res.results || []).map((r) => `${r.name}: ${r.status}`);
-          document.getElementById("remoteResultBox").textContent =
-            `نتیجه (${res.ok_count}/${res.total} موفق):\n` + lines.join("\n");
+          const head = res.summary_line ? (res.summary_line + "\n\n") : "";
+          document.getElementById("remoteResultBox").textContent = head + lines.join("\n");
         } else {
           document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
         }
