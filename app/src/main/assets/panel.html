@@ -189,6 +189,39 @@
 
     .tab-btn.active { background: #ffffff; color: var(--text-dark); }
 
+    .search-wrap {
+      position: relative;
+      flex: 1.35;
+      min-width: 130px;
+    }
+
+    .search-drop {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #091326;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .search-item {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: #162a4d; }
+    .search-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
     .job-card {
       background: #101d34;
       border: 1px solid var(--border-soft);
@@ -299,8 +332,12 @@
       </div>
 
       <div class="row" style="margin-bottom: 10px;">
-        <button class="btn-soft" style="flex: 1;" onclick="loadChats('private')">دریافت شخصی</button>
         <button class="btn-soft" style="flex: 1;" onclick="loadChats('group')">دریافت گروه</button>
+        <button class="btn-soft" style="flex: 1;" onclick="loadChats('private')">دریافت شخصی</button>
+        <div class="search-wrap">
+          <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch()" onfocus="onChatSearch()" />
+          <div id="chatSearchDrop" class="search-drop"></div>
+        </div>
       </div>
 
       <div id="actionFormArea">
@@ -376,6 +413,8 @@
     let lastLocalAuthStatus = "";
     let lastLocalAuthType = "";
     let localAuthUntil = 0;
+    let filteredChats = [];
+    let lastSearchMatches = [];
 
     function getServerBase() {
       const saved = (localStorage.getItem("tg_panel_server_url") || "").trim();
@@ -550,18 +589,87 @@
     async function loadChats(kind) {
       try {
         const list = await apiGet("/api/groups?kind=" + encodeURIComponent(kind), 15000);
+        const arr = Array.isArray(list) ? list : [];
+        // تضمین سمت کلاینت: در دریافت گروه فقط group و در دریافت شخصی فقط private بماند
+        filteredChats = arr.filter((item) => {
+          const k = String(item.kind || "").toLowerCase();
+          return kind === "group" ? k === "group" : k === "private";
+        });
+
         const dl = document.getElementById("chatsDatalist");
         dl.innerHTML = "";
-        (list || []).forEach((item) => {
+        filteredChats.forEach((item) => {
           const opt = document.createElement("option");
           opt.value = item.id;
           opt.label = item.name;
           dl.appendChild(opt);
         });
-        document.getElementById("actionMsg").textContent = "تعداد چت‌های دریافت‌شده: " + (list ? list.length : 0);
+
+        const label = kind === "group" ? "گروه" : "چت شخصی";
+        document.getElementById("actionMsg").textContent = `${filteredChats.length} ${label} دریافت شد. در «جست‌وجو» حرف اول را تایپ کنید.`;
+        document.getElementById("chatSearchInput").value = "";
+        onChatSearch();
       } catch (err) {
         document.getElementById("actionMsg").textContent = "خطا در دریافت لیست چت‌ها: " + err.message;
       }
+    }
+
+    function onChatSearch() {
+      const q = (document.getElementById("chatSearchInput").value || "").trim().toLowerCase();
+      const drop = document.getElementById("chatSearchDrop");
+      if (!filteredChats.length) {
+        drop.style.display = "none";
+        return;
+      }
+      const matches = q
+        ? filteredChats.filter((it) => {
+            const name = String(it.name || "").toLowerCase();
+            const idStr = String(it.id || "").toLowerCase();
+            return name.includes(q) || idStr.includes(q);
+          })
+        : filteredChats.slice(0, 25);
+
+      lastSearchMatches = matches.slice(0, 25);
+      if (!lastSearchMatches.length) {
+        drop.innerHTML = '<div class="search-item"><div class="search-sub">موردی پیدا نشد.</div></div>';
+        drop.style.display = "block";
+        return;
+      }
+
+      drop.innerHTML = lastSearchMatches.map((it, idx) => `
+        <div class="search-item" onclick="selectSearchedChat(${idx})">
+          <div><strong>${escapeHtml(it.name || it.id)}</strong></div>
+          <div class="search-sub">ID: ${escapeHtml(it.id)}</div>
+        </div>
+      `).join("");
+      drop.style.display = "block";
+    }
+
+    function selectSearchedChat(idx) {
+      const item = lastSearchMatches[idx];
+      if (!item) return;
+      const targetEl = document.getElementById("targetInput");
+      const val = String(item.id || "").trim();
+      const cur = targetEl.value.trim();
+      if (!cur) {
+        targetEl.value = val;
+      } else {
+        const parts = cur.split(",").map((x) => x.trim()).filter(Boolean);
+        if (!parts.includes(val)) parts.push(val);
+        targetEl.value = parts.join(", ");
+      }
+      document.getElementById("chatSearchInput").value = item.name || val;
+      document.getElementById("chatSearchDrop").style.display = "none";
+    }
+
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest(".search-wrap")) {
+        document.getElementById("chatSearchDrop").style.display = "none";
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     async function fetchMsgFromLink() {
