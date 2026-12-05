@@ -9,19 +9,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700;800&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-void: #070706;
-      --bg-surface: rgba(16, 15, 12, 0.96);
-      --bg-card-white: #faf8f2;
-      --bg-card-white-2: #f1ede2;
-      --yellow: #f5b800;
-      --yellow-hot: #ffd633;
+      --bg-void: #06090f;
+      --bg-surface: #0d1320;
+      --bg-card-white: #f4f9ff;
+      --bg-card-white-2: #e6f1fc;
+      --blue: #0ea5e9;
+      --blue-hot: #38bdf8;
+      --blue-deep: #0284c7;
       --white: #ffffff;
-      --ink-dark: #14120c;
-      --ink-muted-dark: #5c5543;
-      --text-light: #f8f6ef;
-      --muted-light: #b5ad96;
-      --border-gold: rgba(245, 184, 0, 0.36);
-      --border-white: rgba(255, 255, 255, 0.16);
+      --ink-dark: #0b1320;
+      --ink-muted-dark: #475569;
+      --text-light: #f0f7ff;
+      --muted-light: #94a3b8;
+      --border-blue: rgba(56, 189, 248, 0.36);
+      --border-white: rgba(255, 255, 255, 0.14);
       --danger: #e12d39;
       --warn: #ff8c00;
     }
@@ -57,8 +58,8 @@
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 18% 12%, rgba(245, 184, 0, 0.12) 0%, transparent 42%),
-        linear-gradient(180deg, rgba(7, 7, 6, 0.4) 0%, rgba(7, 7, 6, 0.82) 100%);
+        radial-gradient(circle at 18% 12%, rgba(14, 165, 233, 0.14) 0%, transparent 42%),
+        linear-gradient(180deg, rgba(6, 9, 15, 0.35) 0%, rgba(6, 9, 15, 0.8) 100%);
     }
 
     #mainPanel {
@@ -72,17 +73,17 @@
       position: relative;
       margin: 0 auto 14px;
       background: var(--bg-surface);
-      border: 1px solid var(--border-gold);
+      border: 1px solid var(--border-blue);
       border-radius: 16px;
       padding: 15px 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
 
     .box-white {
       background: linear-gradient(165deg, var(--bg-card-white) 0%, var(--bg-card-white-2) 100%);
       color: var(--ink-dark);
-      border: 2px solid var(--yellow);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      border: 2px solid var(--blue);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
     }
 
     .box::before,
@@ -92,8 +93,8 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--yellow);
-      opacity: 0.75;
+      background: var(--blue-hot);
+      opacity: 0.8;
       top: 9px;
     }
     .box::before { right: 10px; }
@@ -115,7 +116,7 @@
       color: var(--ink-dark);
       padding: 5px 12px;
       border-radius: 999px;
-      border: 1.5px solid var(--yellow);
+      border: 1.5px solid var(--blue);
     }
 
     .brand-title {
@@ -130,8 +131,8 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 10px;
       font-weight: 800;
-      background: var(--yellow);
-      color: var(--ink-dark);
+      background: var(--blue);
+      color: var(--white);
       padding: 2px 6px;
       border-radius: 5px;
     }
@@ -148,8 +149,8 @@
     }
 
     .tel-cell {
-      background: #0d0c09;
-      border: 1px solid rgba(245, 184, 0, 0.25);
+      background: #080d16;
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 9px;
       padding: 7px 8px;
       text-align: center;
@@ -176,7 +177,7 @@
 
     .tel-val-wrap b {
       font-family: "Chakra Petch", "JetBrains Mono", monospace;
-      color: var(--yellow-hot);
+      color: var(--blue-hot);
       font-weight: 700;
     }
 
@@ -193,7 +194,7 @@
       display: block;
       height: 100%;
       width: 24%;
-      background: linear-gradient(90deg, var(--yellow), var(--white));
+      background: linear-gradient(90deg, var(--blue), var(--blue-hot));
       border-radius: 99px;
       transition: width 0.25s ease;
     }
@@ -207,7 +208,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px dashed rgba(245, 184, 0, 0.35);
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.35);
       padding-bottom: 8px;
     }
 
@@ -216,7 +217,7 @@
       display: inline-block;
       width: 10px;
       height: 10px;
-      background: var(--yellow);
+      background: var(--blue);
       border: 2px solid var(--white);
       border-radius: 3px;
       transform: rotate(45deg);
@@ -225,12 +226,12 @@
 
     .box-white h3.panel-title {
       color: var(--ink-dark);
-      border-bottom: 1.5px solid rgba(20, 18, 12, 0.14);
+      border-bottom: 1.5px solid rgba(11, 19, 32, 0.14);
     }
 
     .box-white h3.panel-title::before {
-      background: var(--ink-dark);
-      border-color: var(--yellow);
+      background: var(--blue-deep);
+      border-color: var(--blue-hot);
     }
 
     label {
@@ -247,9 +248,9 @@
 
     input, textarea, select {
       width: 100%;
-      background: #0a0907;
+      background: #080d16;
       color: var(--white);
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 13px;
@@ -257,7 +258,7 @@
     }
 
     input:focus, textarea:focus, select:focus {
-      border-color: var(--yellow);
+      border-color: var(--blue-hot);
     }
 
     .box-white input,
@@ -265,7 +266,7 @@
     .box-white select {
       background: var(--white);
       color: var(--ink-dark);
-      border: 1.5px solid rgba(20, 18, 12, 0.2);
+      border: 1.5px solid rgba(14, 165, 233, 0.35);
     }
 
     textarea.txt-box {
@@ -282,8 +283,8 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      color: var(--ink-dark);
-      background: linear-gradient(135deg, var(--yellow-hot) 0%, var(--yellow) 100%);
+      color: var(--white);
+      background: linear-gradient(135deg, var(--blue-hot) 0%, var(--blue-deep) 100%);
     }
 
     button:disabled {
@@ -294,19 +295,19 @@
     .btn-dark {
       background: var(--white);
       color: var(--ink-dark);
-      border: 1.5px solid rgba(20, 18, 12, 0.16);
+      border: 1.5px solid rgba(14, 165, 233, 0.3);
     }
 
     .box-white .btn-dark {
-      background: #17150f;
+      background: #0f172a;
       color: var(--white);
-      border: 1px solid #17150f;
+      border: 1px solid #0f172a;
     }
 
-    .btn-yellow {
-      background: linear-gradient(135deg, var(--yellow-hot) 0%, var(--yellow) 100%);
-      color: var(--ink-dark);
-      border: 1px solid rgba(255, 255, 255, 0.5);
+    .btn-blue {
+      background: linear-gradient(135deg, var(--blue-hot) 0%, var(--blue-deep) 100%);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .btn-warn {
@@ -344,7 +345,7 @@
     .stat {
       background: var(--white);
       color: var(--ink-dark);
-      border: 1.5px solid var(--yellow);
+      border: 1.5px solid var(--blue);
       border-radius: 12px;
       padding: 9px 6px;
       text-align: center;
@@ -354,7 +355,7 @@
       font-family: "Chakra Petch", "JetBrains Mono", monospace;
       font-size: 20px;
       font-weight: 700;
-      color: var(--ink-dark);
+      color: var(--blue-deep);
     }
 
     .stat .k {
@@ -369,9 +370,9 @@
     }
 
     .item {
-      background: #11100c;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-right: 4px solid var(--yellow);
+      background: #0b111d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 4px solid var(--blue-hot);
       border-radius: 11px;
       padding: 10px 11px;
       margin-top: 9px;
@@ -382,18 +383,18 @@
     .box-white .item {
       background: var(--white);
       color: var(--ink-dark);
-      border: 1px solid rgba(20, 18, 12, 0.14);
-      border-right: 4px solid var(--yellow);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      border-right: 4px solid var(--blue);
     }
 
     .item.active-acc {
-      border-color: var(--yellow);
-      background: rgba(245, 184, 0, 0.14);
+      border-color: var(--blue-hot);
+      background: rgba(14, 165, 233, 0.14);
     }
 
     .box-white .item.active-acc {
-      background: #fff9e6;
-      border-color: var(--yellow);
+      background: #e0f2fe;
+      border-color: var(--blue);
     }
 
     .acc-row {
@@ -414,9 +415,9 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      border: 2px solid var(--yellow);
+      border: 2px solid var(--blue);
       background: var(--ink-dark);
-      color: var(--yellow-hot);
+      color: var(--blue-hot);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -446,7 +447,7 @@
     }
 
     .ok-txt {
-      color: #b58500;
+      color: var(--blue-deep);
       font-weight: 800;
       font-size: 12px;
       margin-top: 6px;
@@ -469,7 +470,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
-      background: #0b0a08;
+      background: #080d16;
       padding: 5px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -488,7 +489,7 @@
     .top-tab.active {
       background: var(--white);
       color: var(--ink-dark);
-      border-color: var(--yellow);
+      border-color: var(--blue);
     }
 
     .chat-list {
@@ -503,15 +504,15 @@
     .cbtn {
       background: var(--white);
       color: var(--ink-dark);
-      border: 1px solid var(--yellow);
+      border: 1px solid var(--blue);
       padding: 4px 9px;
       font-size: 11px;
       font-weight: 700;
     }
 
     .preview-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1.5px dashed var(--yellow);
+      background: rgba(14, 165, 233, 0.08);
+      border: 1.5px dashed var(--blue-hot);
       border-radius: 11px;
       padding: 10px;
       margin-top: 9px;
@@ -522,7 +523,7 @@
     .remote-group-card {
       background: var(--white);
       color: var(--ink-dark);
-      border: 2px solid var(--yellow);
+      border: 2px solid var(--blue);
       border-radius: 12px;
       padding: 11px;
       margin-top: 10px;
@@ -536,8 +537,8 @@
     }
 
     .terminal-wrap {
-      background: #060605;
-      border: 1.5px solid rgba(245, 184, 0, 0.45);
+      background: #05080f;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
       border-radius: 12px;
       overflow: hidden;
       margin-top: 8px;
@@ -547,7 +548,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #14130e;
+      background: #0d1626;
       padding: 6px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       direction: ltr;
@@ -565,9 +566,9 @@
       display: inline-block;
     }
 
-    .term-dots span:nth-child(1) { background: var(--yellow); }
+    .term-dots span:nth-child(1) { background: var(--blue-hot); }
     .term-dots span:nth-child(2) { background: var(--white); }
-    .term-dots span:nth-child(3) { background: #6b6452; }
+    .term-dots span:nth-child(3) { background: #475569; }
 
     .term-tag {
       font-family: "JetBrains Mono", monospace;
@@ -580,7 +581,7 @@
       font-family: "JetBrains Mono", Consolas, monospace;
       font-size: 11px;
       line-height: 1.65;
-      color: var(--yellow-hot);
+      color: var(--blue-hot);
       max-height: 215px;
       overflow-y: auto;
       white-space: pre-wrap;
@@ -602,7 +603,7 @@
 
     .server-url-pill span {
       font-family: "JetBrains Mono", monospace;
-      color: var(--yellow-hot);
+      color: var(--blue-hot);
       font-weight: 700;
     }
   </style>
@@ -619,7 +620,7 @@
         <div>
           <div class="brand-badge">
             <span class="brand-title">Telegram on</span>
-            <span class="brand-tag">TG // 24-7</span>
+            <span class="brand-tag">TG // BLUE</span>
           </div>
           <div id="connStatus" class="small" style="margin-top:8px;"><span id="connDot" class="dot"></span>در حال اتصال به سرور تلگرام...</div>
         </div>
@@ -631,7 +632,7 @@
       <label style="margin-top:10px;">آدرس سرور (قابل تغییر دستی):</label>
       <div class="row" style="margin-top:0;">
         <input id="serverUrlInp" type="text" dir="ltr" placeholder="https://Dadada.onrender.com" style="flex:1;" />
-        <button type="button" class="mini btn-yellow" onclick="applyServerUrl()">ذخیره سرور</button>
+        <button type="button" class="mini btn-blue" onclick="applyServerUrl()">ذخیره سرور</button>
         <button type="button" class="mini btn-dark" onclick="resetServerUrl()">پیش‌فرض</button>
       </div>
       <div id="serverUrlMsg" class="small"></div>
@@ -666,7 +667,7 @@
       <label>شماره تلفن تلگرام:</label>
       <div class="row" style="margin-top:0;">
         <input id="phoneInp" type="text" placeholder="+98912..." dir="ltr" style="flex:1;" />
-        <button id="sendPhoneBtn" class="btn-yellow" onclick="sendPhone()">ارسال کد</button>
+        <button id="sendPhoneBtn" class="btn-blue" onclick="sendPhone()">ارسال کد</button>
       </div>
 
       <div id="codeWrap" style="display:none; margin-top:8px;">
@@ -681,11 +682,11 @@
         <label>رمز تایید دومرحله‌ای (2FA):</label>
         <div class="row" style="margin-top:0;">
           <input id="twoFaInp" type="password" placeholder="رمز دومرحله‌ای اکانت" dir="ltr" style="flex:1;" />
-          <button class="btn-yellow" onclick="verifyTwoFa()">تایید رمز</button>
+          <button class="btn-blue" onclick="verifyTwoFa()">تایید رمز</button>
         </div>
       </div>
 
-      <div id="authMsg" class="small" style="font-weight:700;">-</div>
+      <div id="authMsg" class="small" style="font-weight:800; color:var(--ink-dark);">-</div>
 
       <div class="small" style="margin-top:11px; font-weight:800; color:var(--ink-dark);">اکانت‌های ثبت‌شده روی سرور (<span id="accBadgeCount">0</span> اکانت):</div>
       <div id="accList"><div class="small">اکانتی ثبت نشده است.</div></div>
@@ -729,7 +730,7 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <button type="button" class="btn-yellow" style="flex:1;" onclick="addSpamJob()">شروع ارسال پیام</button>
+          <button type="button" class="btn-blue" style="flex:1;" onclick="addSpamJob()">شروع ارسال پیام</button>
           <button type="button" class="btn-dark" onclick="resetSpamForm()">فرم جدید</button>
         </div>
         <div id="spamMsg" class="small"></div>
@@ -742,7 +743,7 @@
         <label>لینک پیام مبدا تلگرام:</label>
         <div class="row">
           <input id="fwdLinkInp" type="text" placeholder="https://t.me/..." dir="ltr" style="flex:1;" />
-          <button type="button" class="mini btn-yellow" onclick="findFwdMsg()">پیدا کردن پیام</button>
+          <button type="button" class="mini btn-blue" onclick="findFwdMsg()">پیدا کردن پیام</button>
         </div>
 
         <div id="fwdPreview" class="preview-box">
@@ -751,8 +752,8 @@
           <label>محتوای پیام (قابل ویرایش قبل از تایید):</label>
           <textarea id="fwdMsgText" class="txt-box"></textarea>
           <div class="row">
-            <button type="button" class="mini btn-yellow" onclick="confirmFwdMsg()">تایید محتوای پیام</button>
-            <span id="fwdConfirmStatus" class="ok-txt" style="margin-top:0; color:var(--yellow-hot);"></span>
+            <button type="button" class="mini btn-blue" onclick="confirmFwdMsg()">تایید محتوای پیام</button>
+            <span id="fwdConfirmStatus" class="ok-txt" style="margin-top:0; color:var(--blue-hot);"></span>
           </div>
         </div>
 
@@ -768,7 +769,7 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <button type="button" class="btn-yellow" style="flex:1;" onclick="addForwardJob()">شروع فوروارد</button>
+          <button type="button" class="btn-blue" style="flex:1;" onclick="addForwardJob()">شروع فوروارد</button>
           <button type="button" class="btn-dark" onclick="resetForwardForm()">فرم جدید</button>
         </div>
         <div id="fwdMsg" class="small"></div>
@@ -778,7 +779,7 @@
         <label>لینک پیام تلگرام:</label>
         <div class="row">
           <input id="replyLinkInp" type="text" placeholder="https://t.me/..." dir="ltr" style="flex:1;" />
-          <button type="button" class="mini btn-yellow" onclick="findReplyMsg()">پیدا کردن پیام</button>
+          <button type="button" class="mini btn-blue" onclick="findReplyMsg()">پیدا کردن پیام</button>
         </div>
 
         <div id="replyPreview" class="preview-box">
@@ -787,8 +788,8 @@
           <label>محتوای پیام لینک:</label>
           <textarea id="replySourceText" class="txt-box" placeholder="محتوای پیام..."></textarea>
           <div class="row">
-            <button type="button" class="mini btn-yellow" onclick="confirmReplySource()">تایید محتوای پیام</button>
-            <span id="replySourceStatus" class="ok-txt" style="margin-top:0; color:var(--yellow-hot);"></span>
+            <button type="button" class="mini btn-blue" onclick="confirmReplySource()">تایید محتوای پیام</button>
+            <span id="replySourceStatus" class="ok-txt" style="margin-top:0; color:var(--blue-hot);"></span>
           </div>
         </div>
 
@@ -812,7 +813,7 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <button type="button" class="btn-yellow" style="flex:1;" onclick="addReplyJob()">شروع ریپلای</button>
+          <button type="button" class="btn-blue" style="flex:1;" onclick="addReplyJob()">شروع ریپلای</button>
           <button type="button" class="btn-dark" onclick="resetReplyForm()">فرم جدید</button>
         </div>
         <div id="replyMsg" class="small"></div>
@@ -822,11 +823,11 @@
         <label>لینک گپ یا کانال تلگرام (عمومی یا خصوصی):</label>
         <div class="row">
           <input id="remoteLinkInp" type="text" placeholder="https://t.me/+... یا https://t.me/groupname" dir="ltr" style="flex:1;" />
-          <button type="button" class="mini btn-yellow" onclick="inspectRemoteLink()">بررسی لینک</button>
+          <button type="button" class="mini btn-blue" onclick="inspectRemoteLink()">بررسی لینک</button>
         </div>
 
         <div id="remoteGroupCard" class="remote-group-card">
-          <div style="font-size:13px; font-weight:900; color:var(--ink-dark);">نام گروه: <span id="remoteGroupTitle" style="color:#b58500;">-</span></div>
+          <div style="font-size:13px; font-weight:900; color:var(--ink-dark);">نام گروه: <span id="remoteGroupTitle" style="color:var(--blue-deep);">-</span></div>
           <div class="small" style="margin-top:3px; color:var(--ink-muted-dark);">نوع: <b id="remoteGroupType">-</b> | اعضا: <b id="remoteGroupMembers">-</b></div>
           <div class="row" style="margin-top:8px;">
             <button type="button" class="mini btn-dark" onclick="confirmRemoteGroup()">تایید همین گروه است ✓</button>
@@ -835,7 +836,7 @@
         </div>
 
         <div class="row" style="margin-top:12px;">
-          <button type="button" id="remoteJoinBtn" class="btn-yellow" style="flex:1;" onclick="joinAllAccountsRemote()">عضو شدن همه اکانت‌ها (هم‌زمان)</button>
+          <button type="button" id="remoteJoinBtn" class="btn-blue" style="flex:1;" onclick="joinAllAccountsRemote()">عضو شدن همه اکانت‌ها (هم‌زمان)</button>
           <button type="button" class="btn-dark" onclick="resetRemoteForm()">پاک کردن</button>
         </div>
         <div id="remoteStatusMsg" class="small"></div>
@@ -903,7 +904,7 @@
       let lastFrame = 0;
       function frame(now) {
         requestAnimationFrame(frame);
-        if (now - lastFrame < 33) return;
+        if (now - lastFrame < 40) return;
         lastFrame = now;
         t += 1;
 
@@ -912,8 +913,8 @@
         const cy = h * 0.34;
         const baseR = Math.min(w, h) * 0.34;
 
-        drawPolygon(cx, cy, baseR, 6, t * 0.004, "rgba(245, 184, 0, 0.16)");
-        drawPolygon(cx, cy, baseR * 0.72, 6, -t * 0.006, "rgba(255, 255, 255, 0.12)");
+        drawPolygon(cx, cy, baseR, 6, t * 0.004, "rgba(56, 189, 248, 0.16)");
+        drawPolygon(cx, cy, baseR * 0.72, 6, -t * 0.006, "rgba(14, 165, 233, 0.14)");
       }
       requestAnimationFrame(frame);
     })();
@@ -968,6 +969,7 @@
 
     let mode = "spam";
     let isPolling = false;
+    let authLockUntil = 0;
     let lastState = { accounts: [], active_acc_key: "", jobs: [], server_logs: [] };
 
     let fwdConfirmed = false;
@@ -1075,13 +1077,22 @@
     async function sendPhone() {
       const p = document.getElementById("phoneInp").value.trim();
       if (!p) return;
+      const btn = document.getElementById("sendPhoneBtn");
+      btn.disabled = true;
+      authLockUntil = Date.now() + 8000;
       document.getElementById("codeWrap").style.display = "block";
       document.getElementById("authMsg").innerText = "در حال ارسال کد تلگرام از سرور...";
       try {
         const res = await api("/api/send_phone?phone=" + encodeURIComponent(p));
-        if (res && res.msg) document.getElementById("authMsg").innerText = res.msg;
+        const finalMsg = (res && (res.msg || res.auth_msg)) || "پاسخی از سرور دریافت نشد.";
+        document.getElementById("authMsg").innerText = finalMsg;
+        lastState.auth_msg = finalMsg;
       } catch (e) {
-        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور هنگام ارسال کد";
+        const errMsg = "خطا در درخواست ارسال کد: " + (e.message || e);
+        document.getElementById("authMsg").innerText = errMsg;
+        lastState.auth_msg = errMsg;
+      } finally {
+        btn.disabled = false;
       }
       await pollState();
     }
@@ -1089,16 +1100,21 @@
     async function verifyCode() {
       const c = document.getElementById("codeInp").value.trim();
       if (!c) return;
-      document.getElementById("authMsg").innerText = "در حال تایید روی سرور...";
+      authLockUntil = Date.now() + 6000;
+      document.getElementById("authMsg").innerText = "در حال تایید کد روی سرور...";
       try {
         const res = await api("/api/verify_code?code=" + encodeURIComponent(c));
-        if (res && res.msg) document.getElementById("authMsg").innerText = res.msg;
+        const finalMsg = (res && (res.msg || res.auth_msg)) || "پاسخی از سرور دریافت نشد.";
+        document.getElementById("authMsg").innerText = finalMsg;
+        lastState.auth_msg = finalMsg;
         if (res && res.ok && !res.need_2fa) {
           document.getElementById("codeInp").value = "";
           document.getElementById("codeWrap").style.display = "none";
         }
       } catch (e) {
-        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور هنگام تایید کد";
+        const errMsg = "خطا در تایید کد: " + (e.message || e);
+        document.getElementById("authMsg").innerText = errMsg;
+        lastState.auth_msg = errMsg;
       }
       await pollState();
     }
@@ -1106,16 +1122,21 @@
     async function verifyTwoFa() {
       const pw = document.getElementById("twoFaInp").value.trim();
       if (!pw) return;
+      authLockUntil = Date.now() + 6000;
       document.getElementById("authMsg").innerText = "در حال تایید رمز دومرحله‌ای...";
       try {
         const res = await api("/api/verify_code?password=" + encodeURIComponent(pw));
-        if (res && res.msg) document.getElementById("authMsg").innerText = res.msg;
+        const finalMsg = (res && (res.msg || res.auth_msg)) || "پاسخی از سرور دریافت نشد.";
+        document.getElementById("authMsg").innerText = finalMsg;
+        lastState.auth_msg = finalMsg;
         if (res && res.ok) {
           document.getElementById("twoFaInp").value = "";
           document.getElementById("twoFaWrap").style.display = "none";
         }
       } catch (e) {
-        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور هنگام تایید رمز";
+        const errMsg = "خطا در تایید رمز: " + (e.message || e);
+        document.getElementById("authMsg").innerText = errMsg;
+        lastState.auth_msg = errMsg;
       }
       await pollState();
     }
@@ -1219,7 +1240,7 @@
           return `<div class="item" style="border-right-color:${r.ok ? "#16c765" : "#e12d39"};">
             <div class="row" style="justify-content:space-between; margin-top:0;">
               <b>${esc(r.name || r.key)}</b>
-              <span style="color:${r.ok ? "#ffd633" : "#ff6b6b"}; font-weight:800;">${esc(r.status)} (${r.ms}ms)</span>
+              <span style="color:${r.ok ? "#38bdf8" : "#ff6b6b"}; font-weight:800;">${esc(r.status)} (${r.ms}ms)</span>
             </div>
           </div>`;
         }).join("");
@@ -1458,7 +1479,7 @@
       setLiveVal("ramVal", lastState.ram ?? "-");
       updateTelemetryBars(lastState.ping, lastState.cpu, lastState.ram);
 
-      if (lastState.auth_msg) {
+      if (Date.now() > authLockUntil && lastState.auth_msg) {
         document.getElementById("authMsg").innerText = lastState.auth_msg;
       }
       document.getElementById("twoFaWrap").style.display = lastState.need_2fa ? "block" : "none";
@@ -1485,11 +1506,11 @@
                 <div>
                   <div><b style="color:var(--ink-dark);">${esc(a.name || a.phone || a.key)}</b></div>
                   <div class="small" style="margin-top:2px; font-family:'JetBrains Mono',monospace;" dir="ltr">${esc(a.phone || "")}</div>
-                  <div class="small" style="margin-top:2px; font-weight:700; color:${a.connected ? "#15803d" : "#b45309"};">• ${a.connected ? "متصل به تلگرام" : "در حال اتصال / منتظر کد"}</div>
+                  <div class="small" style="margin-top:2px; font-weight:700; color:${a.connected ? "#15803d" : "#0284c7"};">• ${a.connected ? "متصل به تلگرام" : "در انتظار تایید کد"}</div>
                 </div>
               </div>
               <div class="row" style="margin-top:0;">
-                ${!isAct ? `<button type="button" class="mini btn-yellow" onclick="switchAcc('${esc(a.key)}')">انتخاب اکانت</button>` : `<span class="ok-txt" style="margin-top:0;">فعال ✓</span>`}
+                ${!isAct ? `<button type="button" class="mini btn-blue" onclick="switchAcc('${esc(a.key)}')">انتخاب اکانت</button>` : `<span class="ok-txt" style="margin-top:0;">فعال ✓</span>`}
                 <button type="button" class="mini btn-red" onclick="delAcc(${idx})">حذف</button>
               </div>
             </div>
@@ -1507,12 +1528,12 @@
           const secVal = Number(j.delay_sec || (Number(j.speed_ms || 2000) / 1000));
           const maxC = Number(j.max_count || 0);
           const remC = maxC > 0 ? Math.max(0, maxC - Number(j.ok || 0)) : null;
-          const countTag = maxC > 0 ? ` | باقی‌مانده: <b style="color:var(--yellow-hot);">${remC}</b> از ${maxC}` : " | نامحدود";
+          const countTag = maxC > 0 ? ` | باقی‌مانده: <b style="color:var(--blue-hot);">${remC}</b> از ${maxC}` : " | نامحدود";
           return `<div class="item">
             <div class="row" style="justify-content:space-between;">
-              <div><b style="font-family:'Chakra Petch',sans-serif; color:var(--white);">#${esc(j.id)}</b> <b>[${modeLabel}]</b> — اکانت: <b style="color:var(--yellow-hot);">${esc(j.acc_label || j.acc_key)}</b></div>
+              <div><b style="font-family:'Chakra Petch',sans-serif; color:var(--white);">#${esc(j.id)}</b> <b>[${modeLabel}]</b> — اکانت: <b style="color:var(--blue-hot);">${esc(j.acc_label || j.acc_key)}</b></div>
               <div class="row" style="margin-top:0;">
-                <button type="button" class="mini ${j.running ? "btn-warn" : "btn-yellow"}" onclick="ctrlJob('${esc(j.id)}','toggle')">${j.running ? "توقف" : "ادامه"}</button>
+                <button type="button" class="mini ${j.running ? "btn-warn" : "btn-blue"}" onclick="ctrlJob('${esc(j.id)}','toggle')">${j.running ? "توقف" : "ادامه"}</button>
                 <button type="button" class="mini btn-red" onclick="ctrlJob('${esc(j.id)}','delete')">حذف</button>
               </div>
             </div>
@@ -1553,7 +1574,7 @@
     }
 
     pollState();
-    setInterval(pollState, 2200);
+    setInterval(pollState, 2500);
   </script>
 </body>
 </html>
