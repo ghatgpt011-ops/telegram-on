@@ -267,7 +267,7 @@
 
     <div class="card">
       <div id="lockedBanner" class="locked-banner">
-        ربات روشن است؛ سایر بخش‌ها قفل شده‌اند. برای استفاده از بخش‌ها یا تسک‌ها، از تب «ربات» گزینه «خاموش کردن» را بزنید.
+        ربات روی اکانت فعال روشن است؛ سایر بخش‌ها برای این اکانت قفل شده‌اند. با سوییچ به اکانت دیگر یا زدن «خاموش کردن» در تب «ربات»، بخش‌ها باز می‌شوند.
       </div>
 
       <div class="tabs">
@@ -405,13 +405,13 @@
       </div>
 
       <div id="botArea" style="display: none;">
-        <div class="field-label">تبدیل اکانت به ربات (سلف):</div>
-        <div class="small-note">با زدن «روشن کردن»، تسک‌های در حال اجرا حذف می‌شوند، بخش‌ها قفل می‌شوند و با زدن <code>help</code> یا <code>منو</code> در تلگرام منوی دستورات باز می‌شود.</div>
+        <div class="field-label">تبدیل اکانت فعال (<strong id="botAccLabel">-</strong>) به ربات (سلف):</div>
+        <div class="small-note">فقط اکانتی که الان رویش سوییچ هستی ربات می‌شود؛ بقیه اکانت‌ها عادی می‌مانند. با زدن <code>help</code> یا <code>منو</code> در تلگرام منوی دستورات باز می‌شود.</div>
         <div class="big-bot-grid">
           <button id="botTurnOnBtn" class="btn-on big-bot-btn" onclick="setUserbotMode(true)">روشن کردن</button>
           <button id="botTurnOffBtn" class="btn-off big-bot-btn" onclick="setUserbotMode(false)">خاموش کردن</button>
         </div>
-        <div id="botStatusText" class="small-note" style="font-weight: bold;">وضعیت ربات: خاموش</div>
+        <div id="botStatusText" class="small-note" style="font-weight: bold;">وضعیت ربات این اکانت: خاموش</div>
       </div>
 
       <div id="actionMsg" class="small-note" style="margin-top: 8px; color: #93c5fd;"></div>
@@ -553,7 +553,12 @@
         const d = await apiGet("/api/switch_account?key=" + encodeURIComponent(key), 15000);
         if (d.ok) {
           activeAccKey = d.active_acc_key || key;
+          userbotEnabled = !!d.userbot_enabled;
           filteredChats = [];
+          applyLockUI();
+          if (!userbotEnabled && currentTab === "bot") {
+            switchTab("spam");
+          }
           document.getElementById("actionMsg").textContent = d.auth_msg || "اکانت سوییچ شد.";
           await pollState();
         }
@@ -572,8 +577,12 @@
     function applyLockUI() {
       document.getElementById("lockedBanner").style.display = userbotEnabled ? "block" : "none";
       document.getElementById("botStatusText").textContent = userbotEnabled
-        ? "وضعیت ربات: روشن (سلف فعال و سایر بخش‌ها قفل است)"
-        : "وضعیت ربات: خاموش";
+        ? "وضعیت ربات این اکانت: روشن (سلف فعال و سایر بخش‌ها قفل است)"
+        : "وضعیت ربات این اکانت: خاموش";
+
+      if (userbotEnabled && currentTab !== "bot") {
+        switchTab("bot");
+      }
 
       const lockTargets = [
         "perAccountArea",
@@ -596,7 +605,7 @@
 
     function switchTab(tab) {
       if (userbotEnabled && tab !== "bot") {
-        document.getElementById("actionMsg").textContent = "ابتدا از تب «ربات» گزینه «خاموش کردن» را بزنید.";
+        document.getElementById("actionMsg").textContent = "ربات روی این اکانت روشن است؛ به اکانت دیگر سوییچ کنید یا ربات این اکانت را خاموش کنید.";
         return;
       }
       currentTab = tab;
@@ -858,7 +867,8 @@
 
     async function setUserbotMode(enable) {
       try {
-        const res = await apiGet("/api/userbot_toggle?state=" + (enable ? "on" : "off"), 20000);
+        const q = "/api/userbot_toggle?state=" + (enable ? "on" : "off") + "&acc_key=" + encodeURIComponent(activeAccKey);
+        const res = await apiGet(q, 20000);
         userbotEnabled = !!res.enabled;
         applyLockUI();
         document.getElementById("actionMsg").textContent = res.msg || "";
@@ -888,9 +898,6 @@
       document.getElementById("cpuVal").textContent = (s.cpu || "0") + "%";
       document.getElementById("ramVal").textContent = (s.ram || "0") + "%";
 
-      userbotEnabled = !!s.userbot_enabled;
-      applyLockUI();
-
       const accs = s.accounts || [];
       const jobsList = s.jobs || [];
       const respList = s.responders || [];
@@ -899,7 +906,12 @@
 
       activeAccKey = s.active_acc_key || activeAccKey;
       const activeObj = accs.find((a) => a.active || a.key === activeAccKey);
-      document.getElementById("activeAccNameLabel").textContent = activeObj ? (activeObj.name || activeObj.phone) : "-";
+      const activeLabel = activeObj ? (activeObj.name || activeObj.phone) : "-";
+      document.getElementById("activeAccNameLabel").textContent = activeLabel;
+      document.getElementById("botAccLabel").textContent = activeLabel;
+
+      userbotEnabled = activeObj ? !!activeObj.userbot_on : !!s.userbot_enabled;
+      applyLockUI();
 
       document.getElementById("accCountVal").textContent = accs.length;
       document.getElementById("savedAccTitleCount").textContent = accs.length;
@@ -919,6 +931,7 @@
             <div>
               <strong>${escapeHtml(a.name || a.phone)}</strong> (${escapeHtml(a.phone)})
               <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
+              ${a.userbot_on ? '<span style="color:#d97706;font-weight:bold;"> [ربات روشن]</span>' : ''}
             </div>
             <div class="row">
               ${a.active
