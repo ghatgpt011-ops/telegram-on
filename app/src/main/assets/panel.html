@@ -49,12 +49,7 @@
       border: 1px solid rgba(59, 130, 246, 0.25);
     }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     input, select, textarea {
       width: 100%;
@@ -66,15 +61,8 @@
       outline: none;
     }
 
-    .card-light input, .card-light select, .card-light textarea {
-      background: #ffffff;
-      color: var(--text-dark);
-    }
-
-    .card input, .card select, .card textarea {
-      background: #132038;
-      color: var(--text-light);
-    }
+    .card-light input, .card-light select, .card-light textarea { background: #ffffff; color: var(--text-dark); }
+    .card input, .card select, .card textarea { background: #132038; color: var(--text-light); }
 
     button {
       border: none;
@@ -123,11 +111,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: #ffffff;
       border-radius: 12px;
       padding: 9px 12px;
       margin-top: 8px;
       font-size: 12px;
+    }
+
+    .acc-item.is-active {
+      border: 2px solid #2563eb;
     }
 
     .tabs {
@@ -162,6 +155,16 @@
     .search-item:last-child { border-bottom: none; }
     .search-item:hover { background: #162a4d; }
     .search-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .confirm-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #13223d;
+      border: 1px solid #3b82f6;
+      font-size: 12px;
+      display: none;
+    }
 
     .job-card { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; margin-top: 8px; font-size: 12px; }
     .log-box {
@@ -206,13 +209,13 @@
     </div>
 
     <div class="card card-light">
-      <h3 style="margin: 0 0 12px 0; font-size: 15px;">◆ اتصال اکانت‌های تلگرام به سرور</h3>
+      <h3 style="margin: 0 0 12px 0; font-size: 15px;">◆ اتصال و سوییچ اکانت‌های تلگرام</h3>
 
       <div class="field-group">
-        <label class="field-label" for="phoneInput">شماره تلفن تلگرام:</label>
+        <label class="field-label" for="phoneInput">شماره تلفن تلگرام (هر شماره‌ای با کد کشور):</label>
         <div class="row">
           <button id="sendCodeBtn" class="btn-primary" onclick="sendPhoneCode()">ارسال کد</button>
-          <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+989123456789" />
+          <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+989123456789 یا هر شماره" />
         </div>
       </div>
 
@@ -232,7 +235,7 @@
       <div id="authMsgBox" class="auth-status">آماده ورود شماره تلگرام</div>
 
       <div style="margin-top: 12px;">
-        <div class="field-label">اکانت‌های ثبت‌شده روی سرور (<span id="savedAccTitleCount">0</span> اکانت):</div>
+        <div class="field-label">لیست اکانت‌ها (<span id="savedAccTitleCount">0</span> اکانت) — اکانت فعال: <strong id="activeAccNameLabel">-</strong></div>
         <div id="accountsList" class="small-note">اکانتی ثبت نشده است.</div>
       </div>
     </div>
@@ -245,18 +248,18 @@
         <button id="tab-remote" class="tab-btn" onclick="switchTab('remote')">ریموت</button>
       </div>
 
-      <div class="row" style="margin-bottom: 10px;">
-        <button class="btn-soft" style="flex: 1;" onclick="loadChats('group')">دریافت گروه</button>
-        <button class="btn-soft" style="flex: 1;" onclick="loadChats('private')">دریافت شخصی</button>
-        <div class="search-wrap">
-          <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch()" onfocus="onChatSearch()" />
-          <div id="chatSearchDrop" class="search-drop"></div>
+      <div id="perAccountArea">
+        <div class="row" style="margin-bottom: 10px;">
+          <button class="btn-soft" style="flex: 1;" onclick="loadChats('group')">دریافت گروه</button>
+          <button class="btn-soft" style="flex: 1;" onclick="loadChats('private')">دریافت شخصی</button>
+          <div class="search-wrap">
+            <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch()" onfocus="onChatSearch()" />
+            <div id="chatSearchDrop" class="search-drop"></div>
+          </div>
         </div>
-      </div>
 
-      <div id="actionFormArea">
         <div class="field-group">
-          <label class="field-label" for="targetInput">مقصد ارسال پیام (یوزرنیم، لینک یا آیدی):</label>
+          <label class="field-label" for="targetInput">مقصد (یوزرنیم، لینک یا آیدی):</label>
           <input id="targetInput" type="text" placeholder="گروه یا پی‌وی را انتخاب یا وارد کنید" />
         </div>
 
@@ -281,19 +284,31 @@
           </div>
         </div>
 
-        <button class="btn-primary" style="width: 100%;" onclick="createJob()">ثبت و شروع تسک روی سرور</button>
+        <button class="btn-primary" style="width: 100%;" onclick="createJob()">ثبت و شروع تسک روی اکانت فعال</button>
       </div>
 
       <div id="remoteArea" style="display: none;">
         <div class="field-group">
-          <label class="field-label" for="remoteLinkInput">لینک گروه یا کانال تلگرام:</label>
+          <label class="field-label" for="remoteLinkInput">لینک گروه عمومی یا خصوصی:</label>
           <div class="row">
             <input id="remoteLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/+xxxx یا @username" />
             <button class="btn-soft" onclick="inspectRemoteLink()">بررسی</button>
-            <button class="btn-primary" onclick="joinAllAccounts()">عضویت</button>
           </div>
         </div>
-        <div id="remoteResultBox" class="small-note"></div>
+
+        <div id="remoteConfirmBox" class="confirm-box">
+          <div id="remoteConfirmText" style="margin-bottom: 8px; font-weight: bold;"></div>
+          <div class="row">
+            <button class="btn-primary" onclick="confirmRemoteGroup(true)">بله، این گروهه (تایید)</button>
+            <button class="btn-soft" onclick="confirmRemoteGroup(false)">خیر</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <button id="joinAllBtn" class="btn-primary" style="width: 100%;" onclick="joinAllAccounts()" disabled>عضویت همه اکانت‌ها</button>
+        </div>
+
+        <div id="remoteResultBox" class="small-note" style="white-space: pre-wrap;"></div>
       </div>
 
       <div id="actionMsg" class="small-note" style="margin-top: 8px; color: #93c5fd;"></div>
@@ -314,9 +329,11 @@
   <script>
     const DEFAULT_SERVER = "https://pipi-tqna.onrender.com";
     let currentTab = "spam";
+    let activeAccKey = "";
     let isBusyAuth = false;
     let filteredChats = [];
     let lastSearchMatches = [];
+    let verifiedRemoteLink = "";
 
     function getServerBase() {
       const saved = (localStorage.getItem("tg_panel_server_url") || "").trim();
@@ -346,7 +363,7 @@
       box.className = "auth-status" + (cls ? " " + cls : "");
     }
 
-    async function apiGet(path, timeoutMs = 35000) {
+    async function apiGet(path, timeoutMs = 40000) {
       const base = getServerBase();
       const sep = path.includes("?") ? "&" : "?";
       const url = base + path + sep + "_t=" + Date.now();
@@ -382,6 +399,7 @@
       try {
         const d = await apiGet("/api/send_phone?phone=" + encodeURIComponent(phone));
         setAuthBox(d.msg || "", d.ok ? "ok" : "err");
+        await pollState();
       } catch (err) {
         setAuthBox("خطا در ارسال کد: " + err.message, "err");
       } finally {
@@ -423,24 +441,48 @@
       }
     }
 
+    async function switchAccount(key) {
+      try {
+        const d = await apiGet("/api/switch_account?key=" + encodeURIComponent(key), 15000);
+        if (d.ok) {
+          activeAccKey = d.active_acc_key || key;
+          filteredChats = [];
+          document.getElementById("chatSearchInput").value = "";
+          document.getElementById("chatSearchDrop").style.display = "none";
+          document.getElementById("actionMsg").textContent = d.auth_msg || "اکانت سوییچ شد.";
+          await pollState();
+        }
+      } catch (err) {
+        document.getElementById("actionMsg").textContent = "خطا در سوییچ: " + err.message;
+      }
+    }
+
+    async function delAccount(idx) {
+      try {
+        await apiGet("/api/del_account?index=" + idx, 15000);
+        await pollState();
+      } catch (_) {}
+    }
+
     function switchTab(tab) {
       currentTab = tab;
       ["spam", "forward", "reply", "remote"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
       });
       document.getElementById("remoteArea").style.display = tab === "remote" ? "block" : "none";
-      document.getElementById("actionFormArea").style.display = tab === "remote" ? "none" : "block";
+      document.getElementById("perAccountArea").style.display = tab === "remote" ? "none" : "block";
       document.getElementById("linkSourceGroup").style.display = (tab === "forward" || tab === "reply") ? "block" : "none";
       document.getElementById("textInputGroup").style.display = (tab === "spam" || tab === "reply") ? "block" : "none";
     }
 
     async function loadChats(kind) {
       try {
-        const list = await apiGet("/api/groups?kind=" + encodeURIComponent(kind), 25000);
+        const q = "/api/groups?kind=" + encodeURIComponent(kind) + "&acc_key=" + encodeURIComponent(activeAccKey);
+        const list = await apiGet(q, 25000);
         const arr = Array.isArray(list) ? list : [];
         filteredChats = arr.filter((x) => (kind === "group" ? x.kind === "group" : x.kind === "private"));
         document.getElementById("actionMsg").textContent =
-          (kind === "group" ? "تعداد گروه‌ها: " : "تعداد چت‌های شخصی: ") + filteredChats.length;
+          (kind === "group" ? "تعداد گروه‌های اکانت فعال: " : "تعداد چت‌های شخصی اکانت فعال: ") + filteredChats.length;
         document.getElementById("chatSearchInput").value = "";
         onChatSearch();
       } catch (err) {
@@ -493,6 +535,7 @@
 
     async function createJob() {
       const q = new URLSearchParams({
+        acc_key: activeAccKey,
         mode: currentTab,
         targets: document.getElementById("targetInput").value.trim(),
         link: document.getElementById("msgLinkInput").value.trim(),
@@ -511,25 +554,49 @@
 
     async function inspectRemoteLink() {
       const link = document.getElementById("remoteLinkInput").value.trim();
+      verifiedRemoteLink = "";
+      document.getElementById("joinAllBtn").disabled = true;
+      document.getElementById("remoteConfirmBox").style.display = "none";
       if (!link) return;
+
       try {
         const res = await apiGet("/api/remote_inspect?link=" + encodeURIComponent(link), 20000);
-        document.getElementById("remoteResultBox").textContent = res.ok
-          ? `${res.type_label}: ${res.title} (${res.members_count} عضو)`
-          : (res.msg || "خطا");
+        if (res.ok) {
+          document.getElementById("remoteConfirmText").textContent =
+            `اسم گروه: «${res.title}» (${res.type_label} | ${res.members_count} عضو) — این گروهه؟`;
+          document.getElementById("remoteConfirmBox").style.display = "block";
+          document.getElementById("remoteResultBox").textContent = "";
+        } else {
+          document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
+        }
       } catch (err) {
         document.getElementById("remoteResultBox").textContent = "خطا: " + err.message;
       }
     }
 
+    function confirmRemoteGroup(confirmed) {
+      document.getElementById("remoteConfirmBox").style.display = "none";
+      if (confirmed) {
+        verifiedRemoteLink = document.getElementById("remoteLinkInput").value.trim();
+        document.getElementById("joinAllBtn").disabled = false;
+        document.getElementById("remoteResultBox").textContent = "تایید شد. «عضویت همه اکانت‌ها» را بزنید.";
+      } else {
+        verifiedRemoteLink = "";
+        document.getElementById("joinAllBtn").disabled = true;
+        document.getElementById("remoteResultBox").textContent = "لغو شد.";
+      }
+    }
+
     async function joinAllAccounts() {
-      const link = document.getElementById("remoteLinkInput").value.trim();
+      const link = verifiedRemoteLink || document.getElementById("remoteLinkInput").value.trim();
       if (!link) return;
+      document.getElementById("remoteResultBox").textContent = "در حال عضویت همه اکانت‌ها...";
       try {
-        const res = await apiGet("/api/remote_join_all?link=" + encodeURIComponent(link), 25000);
+        const res = await apiGet("/api/remote_join_all?link=" + encodeURIComponent(link), 45000);
         if (res.ok) {
           const lines = (res.results || []).map((r) => `${r.name}: ${r.status}`);
-          document.getElementById("remoteResultBox").textContent = lines.join("\n");
+          document.getElementById("remoteResultBox").textContent =
+            `نتیجه (${res.ok_count}/${res.total} موفق):\n` + lines.join("\n");
         } else {
           document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
         }
@@ -563,6 +630,10 @@
       const activeCnt = jobsList.filter((j) => j.running).length;
       const okTotal = jobsList.reduce((acc, j) => acc + (parseInt(j.ok || 0, 10) || 0), 0);
 
+      activeAccKey = s.active_acc_key || activeAccKey;
+      const activeObj = accs.find((a) => a.active || a.key === activeAccKey);
+      document.getElementById("activeAccNameLabel").textContent = activeObj ? (activeObj.name || activeObj.phone) : "-";
+
       document.getElementById("accCountVal").textContent = accs.length;
       document.getElementById("savedAccTitleCount").textContent = accs.length;
       document.getElementById("activeJobsVal").textContent = activeCnt;
@@ -576,10 +647,18 @@
       if (!accs.length) {
         accContainer.textContent = "اکانتی ثبت نشده است.";
       } else {
-        accContainer.innerHTML = accs.map((a) => `
-          <div class="acc-item">
-            <div><strong>${escapeHtml(a.name || a.phone)}</strong> (${escapeHtml(a.phone)})</div>
-            <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
+        accContainer.innerHTML = accs.map((a, idx) => `
+          <div class="acc-item ${a.active ? 'is-active' : ''}">
+            <div>
+              <strong>${escapeHtml(a.name || a.phone)}</strong> (${escapeHtml(a.phone)})
+              <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
+            </div>
+            <div class="row">
+              ${a.active
+                ? `<span style="font-size:11px;color:#2563eb;font-weight:bold;">فعال</span>`
+                : `<button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="switchAccount('${escapeHtml(a.key)}')">سوییچ</button>`}
+              <button class="btn-dark" style="padding:5px 9px;font-size:11px;" onclick="delAccount(${idx})">حذف</button>
+            </div>
           </div>
         `).join("");
       }
@@ -591,7 +670,7 @@
         jobsContainer.innerHTML = jobsList.map((j) => `
           <div class="job-card">
             <div class="row" style="justify-content:space-between;">
-              <strong>#${j.id} (${j.mode})</strong>
+              <strong>#${j.id} (${j.mode}) — ${escapeHtml(j.acc_label || j.acc_key || '')}</strong>
               <span>موفق: ${j.ok || 0} | خطا: ${j.fail || 0}</span>
             </div>
             <div class="small-note">وضعیت: ${j.heal_state || ""} ${j.last_error ? "| " + j.last_error : ""}</div>
