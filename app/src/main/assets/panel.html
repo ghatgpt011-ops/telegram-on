@@ -78,6 +78,8 @@
     .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
     .btn-dark { background: #0f172a; color: #fff; }
     .btn-soft { background: #1e293b; color: #e2e8f0; }
+    .btn-on { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-off { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
 
     .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
     .metric-box { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; text-align: center; }
@@ -123,18 +125,18 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
       background: #091120;
       padding: 6px;
       border-radius: 14px;
       margin-bottom: 12px;
     }
 
-    .tab-btn { padding: 9px 6px; font-size: 12px; background: transparent; color: var(--text-muted); border-radius: 10px; }
+    .tab-btn { padding: 8px 4px; font-size: 11px; background: transparent; color: var(--text-muted); border-radius: 10px; }
     .tab-btn.active { background: #ffffff; color: var(--text-dark); }
 
-    .search-wrap { position: relative; flex: 1.35; min-width: 130px; }
+    .search-wrap { position: relative; flex: 1.35; min-width: 120px; }
     .search-drop {
       position: absolute;
       top: 100%;
@@ -161,6 +163,31 @@
       background: #13223d;
       border: 1px solid #3b82f6;
       font-size: 12px;
+      display: none;
+    }
+
+    .big-bot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .big-bot-btn {
+      padding: 18px 12px;
+      font-size: 15px;
+      border-radius: 16px;
+    }
+
+    .locked-banner {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 10px;
       display: none;
     }
 
@@ -210,7 +237,7 @@
       <h3 style="margin: 0 0 12px 0; font-size: 15px;">◆ اتصال و سوییچ اکانت‌های تلگرام</h3>
 
       <div class="field-group">
-        <label class="field-label" for="phoneInput">شماره تلفن تلگرام (هر شماره‌ای با کد کشور):</label>
+        <label class="field-label" for="phoneInput">شماره تلفن تلگرام:</label>
         <div class="row">
           <button id="sendCodeBtn" class="btn-primary" onclick="sendPhoneCode()">ارسال کد</button>
           <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+27... یا +98..." />
@@ -239,19 +266,25 @@
     </div>
 
     <div class="card">
+      <div id="lockedBanner" class="locked-banner">
+        ربات روشن است؛ سایر بخش‌ها قفل شده‌اند. برای استفاده از بخش‌ها یا تسک‌ها، از تب «ربات» گزینه «خاموش کردن» را بزنید.
+      </div>
+
       <div class="tabs">
-        <button id="tab-spam" class="tab-btn active" onclick="switchTab('spam')">ارسال پیام</button>
+        <button id="tab-spam" class="tab-btn active" onclick="switchTab('spam')">اس‌ام‌اس</button>
         <button id="tab-forward" class="tab-btn" onclick="switchTab('forward')">فوروارد</button>
         <button id="tab-reply" class="tab-btn" onclick="switchTab('reply')">ریپلای</button>
+        <button id="tab-responder" class="tab-btn" onclick="switchTab('responder')">پاسخگو</button>
         <button id="tab-remote" class="tab-btn" onclick="switchTab('remote')">ریموت</button>
+        <button id="tab-bot" class="tab-btn" onclick="switchTab('bot')">ربات</button>
       </div>
 
       <div id="perAccountArea">
         <div class="row" style="margin-bottom: 10px;">
-          <button class="btn-soft" style="flex: 1;" onclick="loadChats('group')">دریافت گروه</button>
-          <button class="btn-soft" style="flex: 1;" onclick="loadChats('private')">دریافت شخصی</button>
+          <button class="btn-soft" style="flex: 1;" onclick="loadChats('group', 'target')">دریافت گروه</button>
+          <button class="btn-soft" style="flex: 1;" onclick="loadChats('private', 'target')">دریافت شخصی</button>
           <div class="search-wrap">
-            <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch()" onfocus="onChatSearch()" />
+            <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch('target')" onfocus="onChatSearch('target')" />
             <div id="chatSearchDrop" class="search-drop"></div>
           </div>
         </div>
@@ -264,14 +297,19 @@
         <div id="linkSourceGroup" class="field-group" style="display: none;">
           <label class="field-label" for="msgLinkInput">لینک پیام تلگرام:</label>
           <div class="row">
-            <input id="msgLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/c/123456789/3 یا https://t.me/ch/123" />
-            <button id="fetchMsgBtn" class="btn-soft" type="button" onclick="fetchMsgFromLink()">دریافت پیام</button>
+            <input id="msgLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/c/123456789/3" />
+            <button class="btn-soft" type="button" onclick="fetchMsgFromLink()">دریافت پیام</button>
           </div>
         </div>
 
         <div id="textInputGroup" class="field-group">
-          <label class="field-label">متن‌ها (برای چند متن با ||| جدا کنید):</label>
-          <textarea id="msgTextInput" rows="2" placeholder="متن را وارد کنید..."></textarea>
+          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+            <label class="field-label" style="margin: 0;">متن‌ها:</label>
+            <button class="btn-soft" type="button" style="padding: 5px 10px; font-size: 11px;" onclick="addExtraBox('mainTextsContainer')">+ افزودن متن</button>
+          </div>
+          <div id="mainTextsContainer">
+            <textarea class="main-text-item" rows="2" placeholder="متن را وارد کنید..."></textarea>
+          </div>
         </div>
 
         <div class="row" style="margin-bottom: 10px;">
@@ -286,6 +324,60 @@
         </div>
 
         <button class="btn-primary" style="width: 100%;" onclick="createJob()">ثبت و شروع تسک روی اکانت فعال</button>
+      </div>
+
+      <div id="responderArea" style="display: none;">
+        <div class="field-group">
+          <label class="field-label">مقصد پاسخگو (فقط در همین مقصد اگر کاربر پیام جدید بدهد ریپلای می‌خورد):</label>
+          <div class="row" style="margin-bottom: 8px;">
+            <button class="btn-soft" type="button" style="flex: 1;" onclick="loadChats('group', 'resp')">دریافت گروه</button>
+            <button class="btn-soft" type="button" style="flex: 1;" onclick="loadChats('private', 'resp')">دریافت شخصی</button>
+            <div class="search-wrap">
+              <input id="respSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch('resp')" onfocus="onChatSearch('resp')" />
+              <div id="respSearchDrop" class="search-drop"></div>
+            </div>
+          </div>
+          <input id="respDestInput" type="text" placeholder="گروه یا شخصی مقصد را انتخاب یا وارد کنید" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="respUserQueryInput">شناسایی کاربر (لینک پیام، @نام‌کاربری یا آیدی عددی):</label>
+          <div class="row">
+            <input id="respUserQueryInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/... یا @user یا 123456789" />
+            <button class="btn-soft" type="button" onclick="identifyResponderUser()">شناسایی کاربر</button>
+          </div>
+          <div id="respConfirmBox" class="confirm-box">
+            <div id="respConfirmText" style="margin-bottom: 8px; font-weight: bold;"></div>
+            <div class="row">
+              <button class="btn-primary" type="button" onclick="confirmResponderUser(true)">تایید کاربر</button>
+              <button class="btn-soft" type="button" onclick="confirmResponderUser(false)">لغو</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+            <label class="field-label" style="margin: 0;">متن‌های پاسخگو:</label>
+            <button class="btn-soft" type="button" style="padding: 5px 10px; font-size: 11px;" onclick="addExtraBox('respTextsContainer')">+ افزودن متن</button>
+          </div>
+          <div id="respTextsContainer">
+            <textarea class="resp-text-item" rows="2" placeholder="متن پاسخگو را وارد کنید..."></textarea>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom: 10px;">
+          <div style="flex: 1; min-width: 120px;">
+            <label class="field-label" for="respDelayInput">زمان (ثانیه، پیش‌فرض ۰.۰۰۱):</label>
+            <input id="respDelayInput" type="number" step="0.001" min="0.001" value="0.001" />
+          </div>
+          <div style="flex: 1; min-width: 120px;">
+            <label class="field-label" for="respCountInput">تعداد (حداکثر ۱۰):</label>
+            <input id="respCountInput" type="number" min="1" max="10" value="10" oninput="enforceRespMaxTen(this)" />
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width: 100%;" onclick="createResponder()">فعال‌سازی پاسخگو</button>
+        <div id="respondersList" style="margin-top: 10px;"></div>
       </div>
 
       <div id="remoteArea" style="display: none;">
@@ -312,6 +404,16 @@
         <div id="remoteResultBox" class="small-note" style="white-space: pre-wrap;"></div>
       </div>
 
+      <div id="botArea" style="display: none;">
+        <div class="field-label">تبدیل اکانت به ربات (سلف):</div>
+        <div class="small-note">با زدن «روشن کردن»، تسک‌های در حال اجرا حذف می‌شوند، بخش‌ها قفل می‌شوند و با زدن <code>help</code> یا <code>منو</code> در تلگرام منوی دستورات باز می‌شود.</div>
+        <div class="big-bot-grid">
+          <button id="botTurnOnBtn" class="btn-on big-bot-btn" onclick="setUserbotMode(true)">روشن کردن</button>
+          <button id="botTurnOffBtn" class="btn-off big-bot-btn" onclick="setUserbotMode(false)">خاموش کردن</button>
+        </div>
+        <div id="botStatusText" class="small-note" style="font-weight: bold;">وضعیت ربات: خاموش</div>
+      </div>
+
       <div id="actionMsg" class="small-note" style="margin-top: 8px; color: #93c5fd;"></div>
     </div>
 
@@ -331,10 +433,13 @@
     const DEFAULT_SERVER = "https://pipi-tqna.onrender.com";
     let currentTab = "spam";
     let activeAccKey = "";
+    let userbotEnabled = false;
     let isBusyAuth = false;
     let filteredChats = [];
     let lastSearchMatches = [];
     let verifiedRemoteLink = "";
+    let pendingRespUser = null;
+    let confirmedRespUser = null;
 
     function getServerBase() {
       const saved = (localStorage.getItem("tg_panel_server_url") || "").trim();
@@ -448,8 +553,6 @@
         if (d.ok) {
           activeAccKey = d.active_acc_key || key;
           filteredChats = [];
-          document.getElementById("chatSearchInput").value = "";
-          document.getElementById("chatSearchDrop").style.display = "none";
           document.getElementById("actionMsg").textContent = d.auth_msg || "اکانت سوییچ شد.";
           await pollState();
         }
@@ -465,15 +568,62 @@
       } catch (_) {}
     }
 
+    function applyLockUI() {
+      document.getElementById("lockedBanner").style.display = userbotEnabled ? "block" : "none";
+      document.getElementById("botStatusText").textContent = userbotEnabled
+        ? "وضعیت ربات: روشن (سلف فعال و سایر بخش‌ها قفل است)"
+        : "وضعیت ربات: خاموش";
+
+      const lockTargets = [
+        "perAccountArea",
+        "responderArea",
+        "remoteArea",
+      ];
+      lockTargets.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.opacity = userbotEnabled ? "0.45" : "1";
+        el.querySelectorAll("input, textarea, button, select").forEach((ctrl) => {
+          ctrl.disabled = userbotEnabled;
+        });
+      });
+
+      if (!userbotEnabled) {
+        document.getElementById("joinAllBtn").disabled = !verifiedRemoteLink;
+      }
+    }
+
     function switchTab(tab) {
+      if (userbotEnabled && tab !== "bot") {
+        document.getElementById("actionMsg").textContent = "ابتدا از تب «ربات» گزینه «خاموش کردن» را بزنید.";
+        return;
+      }
       currentTab = tab;
-      ["spam", "forward", "reply", "remote"].forEach((t) => {
+      ["spam", "forward", "reply", "responder", "remote", "bot"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
       });
+      document.getElementById("perAccountArea").style.display = (tab === "spam" || tab === "forward" || tab === "reply") ? "block" : "none";
+      document.getElementById("responderArea").style.display = tab === "responder" ? "block" : "none";
       document.getElementById("remoteArea").style.display = tab === "remote" ? "block" : "none";
-      document.getElementById("perAccountArea").style.display = tab === "remote" ? "none" : "block";
+      document.getElementById("botArea").style.display = tab === "bot" ? "block" : "none";
       document.getElementById("linkSourceGroup").style.display = (tab === "forward" || tab === "reply") ? "block" : "none";
       document.getElementById("textInputGroup").style.display = (tab === "spam" || tab === "reply") ? "block" : "none";
+    }
+
+    function addExtraBox(containerId) {
+      const c = document.getElementById(containerId);
+      const ta = document.createElement("textarea");
+      ta.className = containerId === "respTextsContainer" ? "resp-text-item" : "main-text-item";
+      ta.rows = 2;
+      ta.style.marginTop = "6px";
+      ta.placeholder = "متن جدید...";
+      c.appendChild(ta);
+    }
+
+    function collectBoxes(selector) {
+      return Array.from(document.querySelectorAll(selector))
+        .map((el) => el.value.trim())
+        .filter(Boolean);
     }
 
     async function fetchMsgFromLink() {
@@ -483,9 +633,8 @@
         const q = "/api/fetch_msg?link=" + encodeURIComponent(link) + "&acc_key=" + encodeURIComponent(activeAccKey);
         const res = await apiGet(q, 25000);
         if (res.ok) {
-          if (res.text) {
-            document.getElementById("msgTextInput").value = res.text;
-          }
+          const firstBox = document.querySelector(".main-text-item");
+          if (firstBox && res.text) firstBox.value = res.text;
           document.getElementById("actionMsg").textContent = res.source_label || "پیام دریافت شد.";
         } else {
           document.getElementById("actionMsg").textContent = res.msg || "خطا در دریافت پیام.";
@@ -495,24 +644,27 @@
       }
     }
 
-    async function loadChats(kind) {
+    async function loadChats(kind, mode) {
       try {
         const q = "/api/groups?kind=" + encodeURIComponent(kind) + "&acc_key=" + encodeURIComponent(activeAccKey);
         const list = await apiGet(q, 25000);
         const arr = Array.isArray(list) ? list : [];
         filteredChats = arr.filter((x) => (kind === "group" ? x.kind === "group" : x.kind === "private"));
         document.getElementById("actionMsg").textContent =
-          (kind === "group" ? "تعداد گروه‌های اکانت فعال: " : "تعداد چت‌های شخصی اکانت فعال: ") + filteredChats.length;
-        document.getElementById("chatSearchInput").value = "";
-        onChatSearch();
+          (kind === "group" ? "تعداد گروه‌ها: " : "تعداد چت‌های شخصی: ") + filteredChats.length;
+        const inpId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
+        document.getElementById(inpId).value = "";
+        onChatSearch(mode);
       } catch (err) {
         document.getElementById("actionMsg").textContent = "خطا: " + err.message;
       }
     }
 
-    function onChatSearch() {
-      const q = (document.getElementById("chatSearchInput").value || "").trim().toLowerCase();
-      const drop = document.getElementById("chatSearchDrop");
+    function onChatSearch(mode) {
+      const inpId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
+      const dropId = mode === "resp" ? "respSearchDrop" : "chatSearchDrop";
+      const q = (document.getElementById(inpId).value || "").trim().toLowerCase();
+      const drop = document.getElementById(dropId);
       if (!filteredChats.length) {
         drop.style.display = "none";
         return;
@@ -527,7 +679,7 @@
         return;
       }
       drop.innerHTML = lastSearchMatches.map((it, idx) => `
-        <div class="search-item" onclick="selectSearchedChat(${idx})">
+        <div class="search-item" onclick="selectSearchedChat(${idx}, '${mode}')">
           <div><strong>${escapeHtml(it.name || it.id)}</strong></div>
           <div class="search-sub">ID: ${escapeHtml(it.id)}</div>
         </div>
@@ -535,17 +687,21 @@
       drop.style.display = "block";
     }
 
-    function selectSearchedChat(idx) {
+    function selectSearchedChat(idx, mode) {
       const it = lastSearchMatches[idx];
       if (!it) return;
-      document.getElementById("targetInput").value = String(it.id);
-      document.getElementById("chatSearchInput").value = it.name || String(it.id);
-      document.getElementById("chatSearchDrop").style.display = "none";
+      const targetId = mode === "resp" ? "respDestInput" : "targetInput";
+      const searchId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
+      const dropId = mode === "resp" ? "respSearchDrop" : "chatSearchDrop";
+      document.getElementById(targetId).value = String(it.id);
+      document.getElementById(searchId).value = it.name || String(it.id);
+      document.getElementById(dropId).style.display = "none";
     }
 
     document.addEventListener("click", (ev) => {
       if (!ev.target.closest(".search-wrap")) {
         document.getElementById("chatSearchDrop").style.display = "none";
+        document.getElementById("respSearchDrop").style.display = "none";
       }
     });
 
@@ -554,12 +710,13 @@
     }
 
     async function createJob() {
+      const texts = collectBoxes(".main-text-item");
       const q = new URLSearchParams({
         acc_key: activeAccKey,
         mode: currentTab,
         targets: document.getElementById("targetInput").value.trim(),
         link: document.getElementById("msgLinkInput").value.trim(),
-        texts: document.getElementById("msgTextInput").value,
+        texts: texts.join("\n|||\n"),
         delay_sec: document.getElementById("delaySecInput").value || "1.5",
         max_count: document.getElementById("maxCountInput").value || "0",
       });
@@ -570,6 +727,79 @@
       } catch (err) {
         document.getElementById("actionMsg").textContent = "خطا: " + err.message;
       }
+    }
+
+    function enforceRespMaxTen(el) {
+      const v = parseInt(el.value || "1", 10);
+      if (v > 10) el.value = "10";
+      if (v < 1) el.value = "1";
+    }
+
+    async function identifyResponderUser() {
+      const query = document.getElementById("respUserQueryInput").value.trim();
+      confirmedRespUser = null;
+      pendingRespUser = null;
+      document.getElementById("respConfirmBox").style.display = "none";
+      if (!query) return;
+
+      try {
+        const q = "/api/identify_user?query=" + encodeURIComponent(query) + "&acc_key=" + encodeURIComponent(activeAccKey);
+        const res = await apiGet(q, 25000);
+        if (res.ok) {
+          pendingRespUser = { user_id: res.user_id, user_name: res.user_name };
+          document.getElementById("respConfirmText").textContent =
+            `اکانت کاربر: «${res.user_name}» (ID: ${res.user_id}) — تایید می‌کنید؟`;
+          document.getElementById("respConfirmBox").style.display = "block";
+        } else {
+          document.getElementById("actionMsg").textContent = res.msg || "کاربر پیدا نشد.";
+        }
+      } catch (err) {
+        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      }
+    }
+
+    function confirmResponderUser(ok) {
+      document.getElementById("respConfirmBox").style.display = "none";
+      if (ok && pendingRespUser) {
+        confirmedRespUser = { ...pendingRespUser };
+        document.getElementById("actionMsg").textContent = `کاربر «${confirmedRespUser.user_name}» تایید شد.`;
+      } else {
+        confirmedRespUser = null;
+        document.getElementById("actionMsg").textContent = "تایید کاربر لغو شد.";
+      }
+    }
+
+    async function createResponder() {
+      if (!confirmedRespUser || !confirmedRespUser.user_id) {
+        document.getElementById("actionMsg").textContent = "ابتدا کاربر را شناسایی و تایید کنید.";
+        return;
+      }
+      const cntEl = document.getElementById("respCountInput");
+      enforceRespMaxTen(cntEl);
+      const texts = collectBoxes(".resp-text-item");
+      const q = new URLSearchParams({
+        acc_key: activeAccKey,
+        user_id: String(confirmedRespUser.user_id),
+        user_name: confirmedRespUser.user_name,
+        dest: document.getElementById("respDestInput").value.trim(),
+        texts: texts.join("\n|||\n"),
+        delay_sec: document.getElementById("respDelayInput").value || "0.001",
+        max_count: cntEl.value || "10",
+      });
+      try {
+        const res = await apiGet("/api/add_responder?" + q.toString(), 20000);
+        document.getElementById("actionMsg").textContent = res.msg || "";
+        await pollState();
+      } catch (err) {
+        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      }
+    }
+
+    async function responderCtrl(id, act) {
+      try {
+        await apiGet("/api/responder_ctrl?id=" + encodeURIComponent(id) + "&act=" + encodeURIComponent(act), 15000);
+        await pollState();
+      } catch (_) {}
     }
 
     async function inspectRemoteLink() {
@@ -625,6 +855,18 @@
       }
     }
 
+    async function setUserbotMode(enable) {
+      try {
+        const res = await apiGet("/api/userbot_toggle?state=" + (enable ? "on" : "off"), 20000);
+        userbotEnabled = !!res.enabled;
+        applyLockUI();
+        document.getElementById("actionMsg").textContent = res.msg || "";
+        await pollState();
+      } catch (err) {
+        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      }
+    }
+
     async function jobCtrl(id, act) {
       try {
         await apiGet("/api/job_ctrl?id=" + encodeURIComponent(id) + "&act=" + encodeURIComponent(act), 15000);
@@ -645,8 +887,12 @@
       document.getElementById("cpuVal").textContent = (s.cpu || "0") + "%";
       document.getElementById("ramVal").textContent = (s.ram || "0") + "%";
 
+      userbotEnabled = !!s.userbot_enabled;
+      applyLockUI();
+
       const accs = s.accounts || [];
       const jobsList = s.jobs || [];
+      const respList = s.responders || [];
       const activeCnt = jobsList.filter((j) => j.running).length;
       const okTotal = jobsList.reduce((acc, j) => acc + (parseInt(j.ok || 0, 10) || 0), 0);
 
@@ -678,6 +924,25 @@
                 ? `<span style="font-size:11px;color:#2563eb;font-weight:bold;">فعال</span>`
                 : `<button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="switchAccount('${escapeHtml(a.key)}')">سوییچ</button>`}
               <button class="btn-dark" style="padding:5px 9px;font-size:11px;" onclick="delAccount(${idx})">حذف</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const respContainer = document.getElementById("respondersList");
+      if (!respList.length) {
+        respContainer.innerHTML = "";
+      } else {
+        respContainer.innerHTML = respList.map((r) => `
+          <div class="job-card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>پاسخگو #${r.id}: ${escapeHtml(r.target_user_name || r.target_user_id)}</strong>
+              <span>${r.sent_count || 0}/${r.max_count || 10}</span>
+            </div>
+            <div class="small-note">مقصد: ${escapeHtml(r.dest_raw)} | زمان: ${r.delay_sec}s | ${r.active ? "فعال" : "متوقف"}</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn-soft" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','toggle')">${r.active ? "توقف" : "ادامه"}</button>
+              <button class="btn-dark" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','delete')">حذف</button>
             </div>
           </div>
         `).join("");
