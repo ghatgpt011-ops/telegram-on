@@ -371,12 +371,12 @@
             <input id="respDelayInput" type="number" step="0.001" min="0.001" value="0.001" />
           </div>
           <div style="flex: 1; min-width: 120px;">
-            <label class="field-label" for="respCountInput">تعداد (حداکثر ۱۰):</label>
-            <input id="respCountInput" type="number" min="1" max="10" value="10" oninput="enforceRespMaxTen(this)" />
+            <label class="field-label" for="respBurstInput">تعداد ارسال همزمان (۱ تا ۵):</label>
+            <input id="respBurstInput" type="number" min="1" max="5" value="1" oninput="enforceRespBurstMaxFive(this)" />
           </div>
         </div>
 
-        <button class="btn-primary" style="width: 100%;" onclick="createResponder()">فعال‌سازی پاسخگو</button>
+        <button class="btn-primary" style="width: 100%;" onclick="createResponder()">فعال‌سازی پاسخگو (نامحدود تا زمان توقف)</button>
         <div id="respondersList" style="margin-top: 10px;"></div>
       </div>
 
@@ -729,9 +729,9 @@
       }
     }
 
-    function enforceRespMaxTen(el) {
+    function enforceRespBurstMaxFive(el) {
       const v = parseInt(el.value || "1", 10);
-      if (v > 10) el.value = "10";
+      if (v > 5) el.value = "5";
       if (v < 1) el.value = "1";
     }
 
@@ -744,7 +744,7 @@
 
       try {
         const q = "/api/identify_user?query=" + encodeURIComponent(query) + "&acc_key=" + encodeURIComponent(activeAccKey);
-        const res = await apiGet(q, 25000);
+        const res = await apiGet(q, 30000);
         if (res.ok) {
           pendingRespUser = { user_id: res.user_id, user_name: res.user_name };
           document.getElementById("respConfirmText").textContent =
@@ -774,8 +774,8 @@
         document.getElementById("actionMsg").textContent = "ابتدا کاربر را شناسایی و تایید کنید.";
         return;
       }
-      const cntEl = document.getElementById("respCountInput");
-      enforceRespMaxTen(cntEl);
+      const burstEl = document.getElementById("respBurstInput");
+      enforceRespBurstMaxFive(burstEl);
       const texts = collectBoxes(".resp-text-item");
       const q = new URLSearchParams({
         acc_key: activeAccKey,
@@ -784,7 +784,7 @@
         dest: document.getElementById("respDestInput").value.trim(),
         texts: texts.join("\n|||\n"),
         delay_sec: document.getElementById("respDelayInput").value || "0.001",
-        max_count: cntEl.value || "10",
+        burst_count: burstEl.value || "1",
       });
       try {
         const res = await apiGet("/api/add_responder?" + q.toString(), 20000);
@@ -937,9 +937,9 @@
           <div class="job-card">
             <div class="row" style="justify-content:space-between;">
               <strong>پاسخگو #${r.id}: ${escapeHtml(r.target_user_name || r.target_user_id)}</strong>
-              <span>${r.sent_count || 0}/${r.max_count || 10}</span>
+              <span>ارسالی: ${r.sent_count || 0}</span>
             </div>
-            <div class="small-note">مقصد: ${escapeHtml(r.dest_raw)} | زمان: ${r.delay_sec}s | ${r.active ? "فعال" : "متوقف"}</div>
+            <div class="small-note">مقصد: ${escapeHtml(r.dest_raw)} | ارسال همزمان: ${r.burst_count || 1} | زمان: ${r.delay_sec}s | نامحدود | ${r.active ? "فعال" : "متوقف"}</div>
             <div class="row" style="margin-top:8px;">
               <button class="btn-soft" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','toggle')">${r.active ? "توقف" : "ادامه"}</button>
               <button class="btn-dark" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','delete')">حذف</button>
