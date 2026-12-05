@@ -119,9 +119,7 @@
       font-size: 12px;
     }
 
-    .acc-item.is-active {
-      border: 2px solid #2563eb;
-    }
+    .acc-item.is-active { border: 2px solid #2563eb; }
 
     .tabs {
       display: grid;
@@ -215,7 +213,7 @@
         <label class="field-label" for="phoneInput">شماره تلفن تلگرام (هر شماره‌ای با کد کشور):</label>
         <div class="row">
           <button id="sendCodeBtn" class="btn-primary" onclick="sendPhoneCode()">ارسال کد</button>
-          <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+989123456789 یا هر شماره" />
+          <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+27... یا +98..." />
         </div>
       </div>
 
@@ -265,7 +263,10 @@
 
         <div id="linkSourceGroup" class="field-group" style="display: none;">
           <label class="field-label" for="msgLinkInput">لینک پیام تلگرام:</label>
-          <input id="msgLinkInput" type="text" placeholder="https://t.me/channel/123" />
+          <div class="row">
+            <input id="msgLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/c/123456789/3 یا https://t.me/ch/123" />
+            <button id="fetchMsgBtn" class="btn-soft" type="button" onclick="fetchMsgFromLink()">دریافت پیام</button>
+          </div>
         </div>
 
         <div id="textInputGroup" class="field-group">
@@ -473,6 +474,25 @@
       document.getElementById("perAccountArea").style.display = tab === "remote" ? "none" : "block";
       document.getElementById("linkSourceGroup").style.display = (tab === "forward" || tab === "reply") ? "block" : "none";
       document.getElementById("textInputGroup").style.display = (tab === "spam" || tab === "reply") ? "block" : "none";
+    }
+
+    async function fetchMsgFromLink() {
+      const link = document.getElementById("msgLinkInput").value.trim();
+      if (!link) return;
+      try {
+        const q = "/api/fetch_msg?link=" + encodeURIComponent(link) + "&acc_key=" + encodeURIComponent(activeAccKey);
+        const res = await apiGet(q, 25000);
+        if (res.ok) {
+          if (res.text) {
+            document.getElementById("msgTextInput").value = res.text;
+          }
+          document.getElementById("actionMsg").textContent = res.source_label || "پیام دریافت شد.";
+        } else {
+          document.getElementById("actionMsg").textContent = res.msg || "خطا در دریافت پیام.";
+        }
+      } catch (err) {
+        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      }
     }
 
     async function loadChats(kind) {
