@@ -3,1000 +3,1710 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پنل مدیریت تلگرام</title>
+  <title>Telegram Sky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700;800&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #070d1a;
-      --bg-card: #0d172a;
-      --bg-panel-light: #e8eff8;
-      --border-soft: rgba(148, 163, 184, 0.22);
-      --accent: #3b82f6;
-      --accent-2: #2563eb;
-      --text-light: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dark: #0f172a;
+      --bg-void: #051324;
+      --bg-surface: rgba(8, 25, 46, 0.88);
+      --bg-card-sky: #f0f9ff;
+      --bg-card-sky-2: #e0f2fe;
+      --sky: #38bdf8;
+      --sky-hot: #7dd3fc;
+      --sky-deep: #0284c7;
+      --white: #ffffff;
+      --ink-dark: #082038;
+      --ink-muted-dark: #3b6082;
+      --text-light: #f0f9ff;
+      --muted-light: #9ec5e6;
+      --border-sky: rgba(56, 189, 248, 0.38);
+      --border-white: rgba(255, 255, 255, 0.16);
+      --danger: #e12d39;
+      --warn: #f59e0b;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    }
+
     body {
       margin: 0;
-      padding: 14px;
-      font-family: Tahoma, "Vazirmatn", sans-serif;
-      background: radial-gradient(circle at top, #112240 0%, var(--bg-dark) 65%);
+      padding: 14px 12px 28px;
+      background-color: var(--bg-void);
       color: var(--text-light);
       min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .container {
-      max-width: 560px;
+    #serverBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 78%, rgba(125, 211, 252, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(5, 19, 36, 0.32) 0%, rgba(5, 19, 36, 0.82) 100%);
+    }
+
+    #mainPanel {
+      position: relative;
+      z-index: 2;
+      max-width: 540px;
       margin: 0 auto;
+    }
+
+    .box {
+      position: relative;
+      margin: 0 auto 14px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-sky);
+      border-radius: 16px;
+      padding: 15px 14px;
+      box-shadow:
+        0 14px 34px rgba(2, 12, 27, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .box-sky {
+      background: linear-gradient(165deg, var(--bg-card-sky) 0%, var(--bg-card-sky-2) 100%);
+      color: var(--ink-dark);
+      border: 2px solid var(--sky);
+      box-shadow:
+        0 16px 36px rgba(2, 12, 27, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    }
+
+    .box::before,
+    .box::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky);
+      opacity: 0.8;
+      top: 9px;
+    }
+    .box::before { right: 10px; }
+    .box::after { left: 10px; }
+
+    .hero-top {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      color: var(--ink-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--sky);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
 
-    .card-light {
-      background: var(--bg-panel-light);
-      color: var(--text-dark);
-      border: 1px solid rgba(59, 130, 246, 0.25);
+    .fixed-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      font-family: "Chakra Petch", sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .brand-title {
+      font-family: "Chakra Petch", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: var(--ink-dark);
+    }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
+    .brand-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--sky);
+      color: var(--ink-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-white);
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      font-family: inherit;
+      padding: 8px;
+    }
+
+    .tel-cell {
+      background: #071b33;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 9px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .tel-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--muted-light);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .tel-val-wrap {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .tel-val-wrap b {
+      color: var(--sky-hot);
+      font-weight: 700;
+    }
+
+    .tel-bar {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .tel-bar > span {
+      display: block;
+      height: 100%;
+      width: 24%;
+      background: linear-gradient(90deg, var(--sky), var(--white));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    h3.panel-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.38);
+      padding-bottom: 8px;
+    }
+
+    h3.panel-title::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--sky);
+      border: 2px solid var(--white);
+      border-radius: 3px;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .box-sky h3.panel-title {
+      color: var(--ink-dark);
+      border-bottom: 1.5px solid rgba(8, 32, 56, 0.14);
+    }
+
+    .box-sky h3.panel-title::before {
+      background: var(--sky-deep);
+      border-color: var(--sky-hot);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-light);
+      margin: 11px 0 5px;
+    }
+
+    .box-sky label {
+      color: var(--ink-muted-dark);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #06172b;
+      color: var(--white);
+      border: 1.5px solid rgba(125, 211, 252, 0.24);
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 13px;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .card-light input, .card-light select, .card-light textarea { background: #ffffff; color: var(--text-dark); }
-    .card input, .card select, .card textarea { background: #132038; color: var(--text-light); }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .box-sky input,
+    .box-sky textarea,
+    .box-sky select {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1.5px solid rgba(2, 132, 199, 0.25);
+    }
+
+    textarea.txt-box {
+      min-height: 56px;
+      margin-top: 6px;
+      resize: vertical;
+      line-height: 1.65;
+    }
 
     button {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: bold;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
+      color: var(--ink-dark);
+      background: linear-gradient(135deg, var(--sky-hot) 0%, var(--sky) 100%);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
-    .btn-dark { background: #0f172a; color: #fff; }
-    .btn-soft { background: #1e293b; color: #e2e8f0; }
-    .btn-on { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
-    .btn-off { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
+    button:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
 
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-    .metric-box { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; text-align: center; }
-    .metric-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
-    .metric-val { font-size: 15px; font-weight: bold; color: #60a5fa; }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .stat-box { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px 8px; text-align: center; }
-    .stat-num { font-size: 20px; font-weight: bold; color: #fff; }
-    .stat-title { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .btn-dark {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1.5px solid rgba(2, 132, 199, 0.22);
+      box-shadow: 0 3px 10px rgba(2, 12, 27, 0.2);
+    }
 
-    .field-group { margin-bottom: 10px; }
-    .field-label { font-size: 12px; font-weight: bold; margin-bottom: 5px; display: block; }
+    .box-sky .btn-dark {
+      background: #0c2b4d;
+      color: var(--white);
+      border: 1px solid #0c2b4d;
+    }
 
-    .auth-status {
-      margin-top: 8px;
-      padding: 10px 12px;
+    .btn-sky {
+      background: linear-gradient(135deg, var(--sky-hot) 0%, var(--sky) 100%);
+      color: var(--ink-dark);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #140c00;
+    }
+
+    .btn-red {
+      background: var(--danger);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(225, 45, 57, 0.3);
+    }
+
+    .mini {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 11px;
+      margin-top: 0;
+      border-radius: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--sky);
       border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(2, 12, 27, 0.3);
+    }
+
+    .stat .v {
+      font-family: "Chakra Petch", "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .stat .k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted-dark);
+      margin-top: 2px;
+    }
+
+    .live-pill {
+      display: inline-block;
+      transition: transform 0.22s ease, color 0.22s ease;
+    }
+
+    .live-tick {
+      transform: scale(1.15);
+      color: var(--sky) !important;
+    }
+
+    .item {
+      background: #09203b;
+      border: 1px solid rgba(125, 211, 252, 0.18);
+      border-right: 4px solid var(--sky);
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-top: 9px;
       font-size: 12px;
-      font-weight: bold;
-      background: rgba(15, 23, 42, 0.08);
-      color: var(--text-dark);
-      line-height: 1.6;
+      line-height: 1.75;
+    }
+
+    .box-sky .item {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1px solid rgba(2, 132, 199, 0.18);
+      border-right: 4px solid var(--sky);
+    }
+
+    .item.active-acc {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .box-sky .item.active-acc {
+      background: #e0f2fe;
+      border-color: var(--sky-deep);
+    }
+
+    .acc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .acc-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid var(--sky);
+      background: #082038;
+      color: var(--sky-hot);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Chakra Petch", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted-light);
+      margin-top: 6px;
       word-break: break-word;
     }
 
-    .auth-status.err { background: rgba(239, 68, 68, 0.14); color: #991b1b; }
-    .auth-status.ok { background: rgba(34, 197, 94, 0.16); color: #166534; }
-
-    .acc-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 9px 12px;
-      margin-top: 8px;
-      font-size: 12px;
+    .box-sky .small {
+      color: var(--ink-muted-dark);
     }
 
-    .acc-item.is-active { border: 2px solid #2563eb; }
+    .ok-txt {
+      color: #0284c7;
+      font-weight: 800;
+      font-size: 12px;
+      margin-top: 6px;
+    }
 
-    .tabs {
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-left: 6px;
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    .dot.on {
+      background: #16c765;
+      box-shadow: 0 0 10px #16c765;
+    }
+
+    .tabs-bar-6 {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-      background: #091120;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #06182e;
       padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.22);
     }
 
-    .tab-btn { padding: 8px 4px; font-size: 11px; background: transparent; color: var(--text-muted); border-radius: 10px; }
-    .tab-btn.active { background: #ffffff; color: var(--text-dark); }
+    .top-tab {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted-light);
+      border: 1px solid transparent;
+      box-shadow: none;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 9px;
+    }
 
-    .search-wrap { position: relative; flex: 1.35; min-width: 120px; }
-    .search-drop {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      z-index: 60;
-      background: #091326;
-      border: 1px solid #3b82f6;
-      border-radius: 12px;
-      margin-top: 4px;
-      max-height: 220px;
+    .top-tab:hover {
+      color: var(--white);
+      transform: none;
+    }
+
+    .top-tab.active {
+      background: var(--white);
+      color: var(--ink-dark);
+      border-color: var(--sky);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.32);
+    }
+
+    .chat-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+      max-height: 110px;
       overflow-y: auto;
-      display: none;
-    }
-    .search-item { padding: 9px 11px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); cursor: pointer; font-size: 12px; }
-    .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: #162a4d; }
-    .search-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
-
-    .confirm-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #13223d;
-      border: 1px solid #3b82f6;
-      font-size: 12px;
-      display: none;
     }
 
-    .big-bot-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 12px 0;
-    }
-
-    .big-bot-btn {
-      padding: 18px 12px;
-      font-size: 15px;
-      border-radius: 16px;
-    }
-
-    .locked-banner {
-      background: rgba(220, 38, 38, 0.16);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fca5a5;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 10px;
-      display: none;
-    }
-
-    .job-card { background: #101d34; border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px; margin-top: 8px; font-size: 12px; }
-    .log-box {
-      background: #050912;
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 10px;
-      font-family: monospace;
+    .cbtn {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 1px solid var(--sky);
+      padding: 4px 9px;
       font-size: 11px;
-      color: #cbd5e1;
-      max-height: 160px;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .preview-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px dashed var(--sky);
+      border-radius: 11px;
+      padding: 10px;
+      margin-top: 9px;
+      font-size: 12px;
+      display: none;
+    }
+
+    .remote-group-card {
+      background: var(--white);
+      color: var(--ink-dark);
+      border: 2px solid var(--sky);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .remote-res-list {
+      margin-top: 9px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .terminal-wrap {
+      background: #04101e;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #091f38;
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      direction: ltr;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .term-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .term-dots span:nth-child(1) { background: var(--sky); }
+    .term-dots span:nth-child(2) { background: var(--white); }
+    .term-dots span:nth-child(3) { background: #4a78a1; }
+
+    .term-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      color: var(--muted-light);
+    }
+
+    .terminal-box {
+      padding: 10px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--sky-hot);
+      max-height: 215px;
       overflow-y: auto;
       white-space: pre-wrap;
+      word-break: break-word;
       direction: ltr;
       text-align: left;
     }
-    .small-note { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+    .server-url-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      color: var(--muted-light);
+    }
+
+    .server-url-pill span {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--sky-hot);
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="field-label">آدرس سرور:</div>
-      <div class="row" style="margin-bottom: 10px;">
-        <input id="serverUrlInput" type="text" style="flex: 1; min-width: 180px;" placeholder="https://pipi-tqna.onrender.com" />
-        <button class="btn-primary" onclick="saveServerUrl()">ذخیره سرور</button>
-        <button class="btn-soft" onclick="resetServerUrl()">پیش‌فرض</button>
+
+  <canvas id="serverBgCanvas"></canvas>
+  <div class="bg-vignette"></div>
+
+  <div id="mainPanel">
+
+    <!-- بخش ۱ و ۲: ۶ قسمت‌بندی اصلی بالا (ریموت، سلف/اکانت، ارسال پیام، فوروارد، ریپلای، پاسخگو) -->
+    <div class="box">
+      <div class="hero-top">
+        <div class="brand-badge">
+          <span class="fixed-icon">TG</span>
+          <span class="brand-title">Telegram Sky</span>
+          <span class="brand-tag">SKY // 24-7</span>
+        </div>
+        <div class="server-url-pill">
+          میزبان: <span dir="ltr" id="serverUrlLabel">https://Dadada.onrender.com</span>
+        </div>
       </div>
-      <div id="serverNotice" class="small-note">سرور روی https://pipi-tqna.onrender.com تنظیم شد.</div>
 
-      <div class="metrics" style="margin-top: 10px;">
-        <div class="metric-box"><div class="metric-label">PING // RTT</div><div id="pingVal" class="metric-val">-- ms</div></div>
-        <div class="metric-box"><div class="metric-label">SERVER CPU</div><div id="cpuVal" class="metric-val">--%</div></div>
-        <div class="metric-box"><div class="metric-label">MEMORY RAM</div><div id="ramVal" class="metric-val">--%</div></div>
+      <div id="connStatus" class="small" style="margin-top:8px;"><span id="connDot" class="dot"></span>در حال اتصال به سرور تلگرام...</div>
+
+      <div class="tabs-bar-6" style="margin-top:10px;">
+        <button type="button" id="tabRemote" class="top-tab" onclick="setMode('remote')">۱. ریموت</button>
+        <button type="button" id="tabSelf" class="top-tab active" onclick="setMode('self')">۲. سلف / اکانت</button>
+        <button type="button" id="tabSpam" class="top-tab" onclick="setMode('spam')">۳. ارسال پیام</button>
+        <button type="button" id="tabForward" class="top-tab" onclick="setMode('forward')">۴. فوروارد</button>
+        <button type="button" id="tabReply" class="top-tab" onclick="setMode('reply')">۵. ریپلای</button>
+        <button type="button" id="tabAutoReply" class="top-tab" onclick="setMode('auto_reply')">۶. پاسخگو</button>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box"><div id="accCountVal" class="stat-num">0</div><div class="stat-title">اکانت تلگرام</div></div>
-        <div class="stat-box"><div id="activeJobsVal" class="stat-num">0</div><div class="stat-title">تسک فعال</div></div>
-        <div class="stat-box"><div id="okSentVal" class="stat-num">0</div><div class="stat-title">ارسال موفق</div></div>
+      <div id="chatPickerRow" class="row" style="margin-top:10px; display:none;">
+        <button type="button" class="mini btn-dark" onclick="fetchChats('group')">دریافت گروه</button>
+        <button type="button" class="mini btn-dark" onclick="fetchChats('private')">دریافت شخصی</button>
       </div>
-    </div>
+      <div id="chatsBox" class="chat-list" style="display:none;"></div>
 
-    <div class="card card-light">
-      <h3 style="margin: 0 0 12px 0; font-size: 15px;">◆ اتصال و سوییچ اکانت‌های تلگرام</h3>
-
-      <div class="field-group">
-        <label class="field-label" for="phoneInput">شماره تلفن تلگرام:</label>
+      <!-- تب ۱: ریموت -->
+      <div id="remoteSection" style="display:none;">
+        <label>لینک گپ یا کانال تلگرام (عمومی یا خصوصی):</label>
         <div class="row">
-          <button id="sendCodeBtn" class="btn-primary" onclick="sendPhoneCode()">ارسال کد</button>
-          <input id="phoneInput" type="tel" style="flex: 1; min-width: 170px;" placeholder="+27... یا +98..." />
+          <input id="remoteLinkInp" type="text" placeholder="https://t.me/+... یا https://t.me/groupname" dir="ltr" style="flex:1;" />
+          <button type="button" class="mini btn-sky" onclick="inspectRemoteLink()">بررسی لینک</button>
         </div>
+
+        <div id="remoteGroupCard" class="remote-group-card">
+          <div style="font-size:13px; font-weight:900; color:var(--ink-dark);">نام گروه: <span id="remoteGroupTitle" style="color:#0284c7;">-</span></div>
+          <div class="small" style="margin-top:3px; color:var(--ink-muted-dark);">نوع: <b id="remoteGroupType">-</b> | اعضا: <b id="remoteGroupMembers">-</b></div>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="mini btn-dark" onclick="confirmRemoteGroup()">تایید همین گروه است</button>
+            <span id="remoteConfirmBadge" class="ok-txt" style="margin-top:0;"></span>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="remoteJoinBtn" class="btn-sky" style="flex:1;" onclick="joinAllAccountsRemote()">عضو شدن همه اکانت‌ها (هم‌زمان)</button>
+          <button type="button" class="btn-dark" onclick="resetRemoteForm()">پاک کردن</button>
+        </div>
+        <div id="remoteStatusMsg" class="small"></div>
+        <div id="remoteResultsList" class="remote-res-list"></div>
       </div>
 
-      <div class="field-group">
-        <label class="field-label" for="codeInput">کد تایید تلگرام:</label>
+      <!-- تب ۲: سلف و اتصال اکانت -->
+      <div id="selfSection" style="display:block;">
+        <label>شماره تلفن تلگرام (با پیش‌شماره، مثل +98912... یا 0912...):</label>
+        <div class="row" style="margin-top:0;">
+          <input id="phoneInp" type="text" placeholder="+98912..." dir="ltr" style="flex:1;" />
+          <button type="button" id="sendPhoneBtn" class="btn-sky" onclick="sendPhone()">ارسال کد</button>
+        </div>
+
+        <div id="codeWrap" style="display:none; margin-top:8px;">
+          <label>کد تایید تلگرام:</label>
+          <div class="row" style="margin-top:0;">
+            <input id="codeInp" type="text" placeholder="کد ۵ رقمی تلگرام" dir="ltr" style="flex:1;" />
+            <button type="button" class="btn-dark" onclick="verifyCode()">تایید کد</button>
+          </div>
+        </div>
+
+        <div id="twoFaWrap" style="display:none; margin-top:8px;">
+          <label>رمز تایید دومرحله‌ای (2FA):</label>
+          <div class="row" style="margin-top:0;">
+            <input id="twoFaInp" type="password" placeholder="رمز دومرحله‌ای اکانت" dir="ltr" style="flex:1;" />
+            <button type="button" class="btn-sky" onclick="verifyTwoFa()">تایید رمز</button>
+          </div>
+        </div>
+
+        <div id="authMsg" class="small">-</div>
+      </div>
+
+      <!-- تب ۳: ارسال پیام -->
+      <div id="spamSection" style="display:none;">
+        <label>مقصد ارسال پیام (یوزرنیم، لینک یا آیدی):</label>
+        <input id="spamTargetInp" type="text" placeholder="گروه یا پی‌وی را انتخاب یا وارد کنید" />
+
+        <div class="row" style="justify-content:space-between;">
+          <label style="margin:0;">متن‌ها:</label>
+          <button type="button" class="mini btn-dark" onclick="addTextField('spamTextsList')">+ افزودن متن جدید</button>
+        </div>
+        <div id="spamTextsList">
+          <textarea class="txt-box" placeholder="متن را وارد کنید..."></textarea>
+        </div>
+
         <div class="row">
-          <button id="verifyCodeBtn" class="btn-dark" onclick="verifyTgCode()">تایید کد</button>
-          <input id="codeInput" type="text" style="flex: 1; min-width: 140px;" placeholder="کد ۵ رقمی تلگرام" />
+          <div style="flex:1;">
+            <label>فاصله زمانی هر پیام (ثانیه):</label>
+            <input id="spamSecInp" type="number" value="2" min="0.1" step="0.1" />
+          </div>
+          <div style="flex:1;">
+            <label>تعداد کل ارسال (0 = نامحدود):</label>
+            <input id="spamMaxInp" type="number" value="1000" min="0" />
+          </div>
         </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-sky" style="flex:1;" onclick="addSpamJob()">شروع ارسال پیام</button>
+          <button type="button" class="btn-dark" onclick="resetSpamForm()">فرم جدید</button>
+        </div>
+        <div id="spamMsg" class="small"></div>
       </div>
 
-      <div id="pass2faGroup" class="field-group" style="display: none;">
-        <label class="field-label" for="pass2faInput">رمز دومرحله‌ای (2FA):</label>
-        <input id="pass2faInput" type="password" placeholder="رمز عبور دو مرحله‌ای تلگرام" />
+      <!-- تب ۴: فوروارد -->
+      <div id="forwardSection" style="display:none;">
+        <label>مقصد فوروارد:</label>
+        <input id="fwdTargetInp" type="text" placeholder="مقصد را انتخاب یا وارد کنید" />
+
+        <label>لینک پیام مبدا تلگرام:</label>
+        <div class="row">
+          <input id="fwdLinkInp" type="text" placeholder="https://t.me/..." dir="ltr" style="flex:1;" />
+          <button type="button" class="mini btn-sky" onclick="findFwdMsg()">پیدا کردن پیام</button>
+        </div>
+
+        <div id="fwdPreview" class="preview-box">
+          <div><b>نام چت:</b> <span id="fwdChatName">-</span> (<span id="fwdChatId">-</span>)</div>
+          <div><b>شماره پیام:</b> <span id="fwdMsgId">-</span></div>
+          <label>محتوای پیام (قابل ویرایش قبل از تایید):</label>
+          <textarea id="fwdMsgText" class="txt-box"></textarea>
+          <div class="row">
+            <button type="button" class="mini btn-sky" onclick="confirmFwdMsg()">تایید محتوای پیام</button>
+            <span id="fwdConfirmStatus" class="ok-txt" style="margin-top:0; color:var(--sky-hot);"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="flex:1;">
+            <label>فاصله زمانی هر پیام (ثانیه):</label>
+            <input id="fwdSecInp" type="number" value="2" min="0.1" step="0.1" />
+          </div>
+          <div style="flex:1;">
+            <label>تعداد کل ارسال (0 = نامحدود):</label>
+            <input id="fwdMaxInp" type="number" value="0" min="0" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-sky" style="flex:1;" onclick="addForwardJob()">شروع فوروارد</button>
+          <button type="button" class="btn-dark" onclick="resetForwardForm()">فرم جدید</button>
+        </div>
+        <div id="fwdMsg" class="small"></div>
       </div>
 
-      <div id="authMsgBox" class="auth-status">آماده ورود شماره تلگرام</div>
+      <!-- تب ۵: ریپلای -->
+      <div id="replySection" style="display:none;">
+        <label>لینک پیام تلگرام:</label>
+        <div class="row">
+          <input id="replyLinkInp" type="text" placeholder="https://t.me/..." dir="ltr" style="flex:1;" />
+          <button type="button" class="mini btn-sky" onclick="findReplyMsg()">پیدا کردن پیام</button>
+        </div>
 
-      <div style="margin-top: 12px;">
-        <div class="field-label">لیست اکانت‌ها (<span id="savedAccTitleCount">0</span> اکانت) — اکانت فعال: <strong id="activeAccNameLabel">-</strong></div>
-        <div id="accountsList" class="small-note">اکانتی ثبت نشده است.</div>
+        <div id="replyPreview" class="preview-box">
+          <div><b>نام چت:</b> <span id="replyChatName">-</span> (<span id="replyChatId">-</span>)</div>
+          <div><b>شماره پیام:</b> <span id="replyMsgId">-</span></div>
+          <label>محتوای پیام لینک:</label>
+          <textarea id="replySourceText" class="txt-box" placeholder="محتوای پیام..."></textarea>
+          <div class="row">
+            <button type="button" class="mini btn-sky" onclick="confirmReplySource()">تایید محتوای پیام</button>
+            <span id="replySourceStatus" class="ok-txt" style="margin-top:0; color:var(--sky-hot);"></span>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <label style="margin:0;">متن ریپلای:</label>
+          <button type="button" class="mini btn-dark" onclick="addTextField('replyTextsList')">+ افزودن متن جدید</button>
+        </div>
+        <div id="replyTextsList">
+          <textarea class="txt-box" placeholder="متن ریپلای را وارد کنید..."></textarea>
+        </div>
+
+        <div class="row">
+          <div style="flex:1;">
+            <label>فاصله زمانی هر پیام (ثانیه):</label>
+            <input id="replySecInp" type="number" value="2" min="0.1" step="0.1" />
+          </div>
+          <div style="flex:1;">
+            <label>تعداد کل ارسال (0 = نامحدود):</label>
+            <input id="replyMaxInp" type="number" value="0" min="0" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-sky" style="flex:1;" onclick="addReplyJob()">شروع ریپلای</button>
+          <button type="button" class="btn-dark" onclick="resetReplyForm()">فرم جدید</button>
+        </div>
+        <div id="replyMsg" class="small"></div>
+      </div>
+
+      <!-- تب ۶: پاسخگو -->
+      <div id="autoReplySection" style="display:none;">
+        <label>متن پاسخگوی خودکار:</label>
+        <textarea id="autoReplyTextInp" class="txt-box" placeholder="متن پاسخ خودکار را وارد کنید..."></textarea>
+
+        <label>چت‌های هدف (خالی = همه چت‌ها):</label>
+        <input id="autoReplyTargetInp" type="text" placeholder="مثلاً آیدی چت یا خالی برای همه" />
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-sky" style="flex:1;" onclick="addAutoReplyJob()">فعال‌سازی پاسخگو روی سرور</button>
+        </div>
+        <div id="autoReplyMsg" class="small"></div>
       </div>
     </div>
 
-    <div class="card">
-      <div id="lockedBanner" class="locked-banner">
-        ربات روی اکانت فعال روشن است؛ سایر بخش‌ها برای این اکانت قفل شده‌اند. با سوییچ به اکانت دیگر یا زدن «خاموش کردن» در تب «ربات»، بخش‌ها باز می‌شوند.
-      </div>
-
-      <div class="tabs">
-        <button id="tab-spam" class="tab-btn active" onclick="switchTab('spam')">ارسال پیام</button>
-        <button id="tab-forward" class="tab-btn" onclick="switchTab('forward')">فوروارد</button>
-        <button id="tab-reply" class="tab-btn" onclick="switchTab('reply')">ریپلای</button>
-        <button id="tab-responder" class="tab-btn" onclick="switchTab('responder')">پاسخگو</button>
-        <button id="tab-remote" class="tab-btn" onclick="switchTab('remote')">ریموت</button>
-        <button id="tab-bot" class="tab-btn" onclick="switchTab('bot')">ربات</button>
-      </div>
-
-      <div id="perAccountArea">
-        <div class="row" style="margin-bottom: 10px;">
-          <button class="btn-soft" style="flex: 1;" onclick="loadChats('group', 'target')">دریافت گروه</button>
-          <button class="btn-soft" style="flex: 1;" onclick="loadChats('private', 'target')">دریافت شخصی</button>
-          <div class="search-wrap">
-            <input id="chatSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch('target')" onfocus="onChatSearch('target')" />
-            <div id="chatSearchDrop" class="search-drop"></div>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="targetInput">مقصد (یوزرنیم، لینک یا آیدی):</label>
-          <input id="targetInput" type="text" placeholder="گروه یا پی‌وی را انتخاب یا وارد کنید" />
-        </div>
-
-        <div id="linkSourceGroup" class="field-group" style="display: none;">
-          <label class="field-label" for="msgLinkInput">لینک پیام تلگرام:</label>
-          <div class="row">
-            <input id="msgLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/c/123456789/3" />
-            <button class="btn-soft" type="button" onclick="fetchMsgFromLink()">دریافت پیام</button>
-          </div>
-        </div>
-
-        <div id="textInputGroup" class="field-group">
-          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-            <label class="field-label" style="margin: 0;">متن‌ها:</label>
-            <button class="btn-soft" type="button" style="padding: 5px 10px; font-size: 11px;" onclick="addExtraBox('mainTextsContainer')">+ افزودن متن</button>
-          </div>
-          <div id="mainTextsContainer">
-            <textarea class="main-text-item" rows="2" placeholder="متن را وارد کنید..."></textarea>
-          </div>
-        </div>
-
-        <div class="row" style="margin-bottom: 10px;">
-          <div style="flex: 1; min-width: 120px;">
-            <label class="field-label" for="delaySecInput">فاصله (ثانیه):</label>
-            <input id="delaySecInput" type="number" step="0.5" min="0.5" value="1.5" />
-          </div>
-          <div style="flex: 1; min-width: 120px;">
-            <label class="field-label" for="maxCountInput">تعداد (0 = نامحدود):</label>
-            <input id="maxCountInput" type="number" min="0" value="0" />
-          </div>
-        </div>
-
-        <button class="btn-primary" style="width: 100%;" onclick="createJob()">ثبت و شروع تسک روی اکانت فعال</button>
-      </div>
-
-      <div id="responderArea" style="display: none;">
-        <div class="field-group">
-          <label class="field-label">مقصد پاسخگو (فقط در همین مقصد اگر کاربر پیام جدید بدهد ریپلای می‌خورد):</label>
-          <div class="row" style="margin-bottom: 8px;">
-            <button class="btn-soft" type="button" style="flex: 1;" onclick="loadChats('group', 'resp')">دریافت گروه</button>
-            <button class="btn-soft" type="button" style="flex: 1;" onclick="loadChats('private', 'resp')">دریافت شخصی</button>
-            <div class="search-wrap">
-              <input id="respSearchInput" type="text" placeholder="جست‌وجو..." oninput="onChatSearch('resp')" onfocus="onChatSearch('resp')" />
-              <div id="respSearchDrop" class="search-drop"></div>
-            </div>
-          </div>
-          <input id="respDestInput" type="text" placeholder="گروه یا شخصی مقصد را انتخاب یا وارد کنید" />
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="respUserQueryInput">شناسایی کاربر (لینک پیام، @نام‌کاربری یا آیدی عددی):</label>
-          <div class="row">
-            <input id="respUserQueryInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/... یا @user یا 123456789" />
-            <button class="btn-soft" type="button" onclick="identifyResponderUser()">شناسایی کاربر</button>
-          </div>
-          <div id="respConfirmBox" class="confirm-box">
-            <div id="respConfirmText" style="margin-bottom: 8px; font-weight: bold;"></div>
-            <div class="row">
-              <button class="btn-primary" type="button" onclick="confirmResponderUser(true)">تایید کاربر</button>
-              <button class="btn-soft" type="button" onclick="confirmResponderUser(false)">لغو</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-            <label class="field-label" style="margin: 0;">متن‌های پاسخگو:</label>
-            <button class="btn-soft" type="button" style="padding: 5px 10px; font-size: 11px;" onclick="addExtraBox('respTextsContainer')">+ افزودن متن</button>
-          </div>
-          <div id="respTextsContainer">
-            <textarea class="resp-text-item" rows="2" placeholder="متن پاسخگو را وارد کنید..."></textarea>
-          </div>
-        </div>
-
-        <div class="row" style="margin-bottom: 10px;">
-          <div style="flex: 1; min-width: 120px;">
-            <label class="field-label" for="respDelayInput">زمان (ثانیه، پیش‌فرض ۰.۰۰۱):</label>
-            <input id="respDelayInput" type="number" step="0.001" min="0.001" value="0.001" />
-          </div>
-          <div style="flex: 1; min-width: 120px;">
-            <label class="field-label" for="respBurstInput">تعداد ارسال همزمان (۱ تا ۵):</label>
-            <input id="respBurstInput" type="number" min="1" max="5" value="1" oninput="enforceRespBurstMaxFive(this)" />
-          </div>
-        </div>
-
-        <button class="btn-primary" style="width: 100%;" onclick="createResponder()">فعال‌سازی پاسخگو (نامحدود تا زمان توقف)</button>
-        <div id="respondersList" style="margin-top: 10px;"></div>
-      </div>
-
-      <div id="remoteArea" style="display: none;">
-        <div class="field-group">
-          <label class="field-label" for="remoteLinkInput">لینک دعوت گروه یا یوزرنیم:</label>
-          <div class="row">
-            <input id="remoteLinkInput" type="text" style="flex: 1; min-width: 160px;" placeholder="https://t.me/+xxxx یا @username" />
-            <button class="btn-soft" onclick="inspectRemoteLink()">بررسی</button>
-          </div>
-        </div>
-
-        <div id="remoteConfirmBox" class="confirm-box">
-          <div id="remoteConfirmText" style="margin-bottom: 8px; font-weight: bold;"></div>
-          <div class="row">
-            <button class="btn-primary" onclick="confirmRemoteGroup(true)">بله، این گروهه (تایید)</button>
-            <button class="btn-soft" onclick="confirmRemoteGroup(false)">خیر</button>
-          </div>
-        </div>
-
-        <div style="margin-top: 10px;">
-          <button id="joinAllBtn" class="btn-primary" style="width: 100%;" onclick="joinAllAccounts()" disabled>عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت</button>
-        </div>
-
-        <div id="remoteResultBox" class="small-note" style="white-space: pre-wrap;"></div>
-      </div>
-
-      <div id="botArea" style="display: none;">
-        <div class="field-label">تبدیل اکانت فعال (<strong id="botAccLabel">-</strong>) به ربات (سلف):</div>
-        <div class="small-note">فقط اکانتی که الان رویش سوییچ هستی ربات می‌شود؛ بقیه اکانت‌ها عادی می‌مانند. با زدن <code>help</code> یا <code>منو</code> در تلگرام منوی دستورات باز می‌شود.</div>
-        <div class="big-bot-grid">
-          <button id="botTurnOnBtn" class="btn-on big-bot-btn" onclick="setUserbotMode(true)">روشن کردن</button>
-          <button id="botTurnOffBtn" class="btn-off big-bot-btn" onclick="setUserbotMode(false)">خاموش کردن</button>
-        </div>
-        <div id="botStatusText" class="small-note" style="font-weight: bold;">وضعیت ربات این اکانت: خاموش</div>
-      </div>
-
-      <div id="actionMsg" class="small-note" style="margin-top: 8px; color: #93c5fd;"></div>
+    <!-- اکانت‌های ثبت‌شده روی سرور -->
+    <div class="box box-sky">
+      <h3 class="panel-title">اکانت‌های ثبت‌شده روی سرور (<span id="accBadgeCount">0</span> اکانت)</h3>
+      <div id="accList"><div class="small">اکانتی ثبت نشده است.</div></div>
     </div>
 
-    <div class="card">
-      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-        <span class="field-label" style="margin: 0;">تسک‌های ثبت‌شده</span>
-        <button class="btn-soft" style="padding: 6px 10px; font-size: 11px;" onclick="clearServerLogs()">پاک‌سازی لاگ</button>
+    <!-- آمار و تنظیمات سرور -->
+    <div class="box">
+      <div class="grid-3">
+        <div class="stat"><div id="accCnt" class="v live-pill">0</div><div class="k">اکانت تلگرام</div></div>
+        <div class="stat"><div id="runCnt" class="v live-pill">0</div><div class="k">تسک فعال</div></div>
+        <div class="stat"><div id="okCnt" class="v live-pill">0</div><div class="k">ارسال موفق</div></div>
       </div>
-      <div id="jobsList"><div class="small-note">تسکی ثبت نشده است.</div></div>
 
-      <div class="field-label" style="margin-top: 12px;">لاگ زنده سرور:</div>
-      <div id="serverLogsBox" class="log-box">Waiting for server logs...</div>
+      <div class="telemetry-strip">
+        <div class="tel-cell">
+          <span class="tel-label">PING // RTT</span>
+          <span class="tel-val-wrap"><b id="pingVal" class="live-pill">-</b></span>
+          <div class="tel-bar"><span id="pingBar" style="width:28%;"></span></div>
+        </div>
+        <div class="tel-cell">
+          <span class="tel-label">SERVER CPU</span>
+          <span class="tel-val-wrap"><b id="cpuVal" class="live-pill">-</b>%</span>
+          <div class="tel-bar"><span id="cpuBar" style="width:18%;"></span></div>
+        </div>
+        <div class="tel-cell">
+          <span class="tel-label">MEMORY RAM</span>
+          <span class="tel-val-wrap"><b id="ramVal" class="live-pill">-</b>%</span>
+          <div class="tel-bar"><span id="ramBar" style="width:32%;"></span></div>
+        </div>
+      </div>
+
+      <label style="margin-top:10px;">آدرس سرور:</label>
+      <div class="row" style="margin-top:0;">
+        <input id="serverUrlInp" type="text" dir="ltr" placeholder="https://Dadada.onrender.com" style="flex:1;" />
+        <button type="button" class="mini btn-sky" onclick="applyServerUrl()">ذخیره سرور</button>
+        <button type="button" class="mini btn-dark" onclick="resetServerUrl()">پیش‌فرض</button>
+      </div>
+      <div id="serverUrlMsg" class="small"></div>
     </div>
+
+    <!-- لیست تسک‌ها -->
+    <div class="box">
+      <h3 class="panel-title">لیست تسک‌های ثبت‌شده روی سرور</h3>
+      <div id="jobsList"><div class="small">تسکی ثبت نشده است.</div></div>
+    </div>
+
+    <!-- ترمینال زنده سرور -->
+    <div class="box">
+      <div class="row" style="justify-content:space-between; margin-top:0;">
+        <h3 class="panel-title" style="border-bottom:0; margin-bottom:0; padding-bottom:0;">ترمینال زنده سرور</h3>
+        <button type="button" class="mini btn-dark" onclick="clearServerLogs()">پاک کردن ترمینال</button>
+      </div>
+      <div class="terminal-wrap">
+        <div class="terminal-head">
+          <div class="term-dots"><span></span><span></span><span></span></div>
+          <div class="term-tag">stdout // telegram-sky.log</div>
+        </div>
+        <div id="serverTerminal" class="terminal-box">[boot] waiting for telegram server logs...</div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    const DEFAULT_SERVER = "https://pipi-tqna.onrender.com";
-    const MODE_LABELS = { spam: "ارسال پیام", forward: "فوروارد", reply: "ریپلای" };
-    let currentTab = "spam";
-    let activeAccKey = "";
-    let userbotEnabled = false;
-    let isBusyAuth = false;
-    let filteredChats = [];
-    let lastSearchMatches = [];
-    let verifiedRemoteLink = "";
-    let pendingRespUser = null;
-    let confirmedRespUser = null;
+    (function initSkyGeometryBg() {
+      const canvas = document.getElementById("serverBgCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, dpr = 1;
 
-    function getServerBase() {
-      const saved = (localStorage.getItem("tg_panel_server_url") || "").trim();
-      return (saved || DEFAULT_SERVER).replace(/\/+$/, "");
-    }
-
-    function setServerBase(url) {
-      const clean = (url || "").trim().replace(/\/+$/, "") || DEFAULT_SERVER;
-      localStorage.setItem("tg_panel_server_url", clean);
-      document.getElementById("serverUrlInput").value = clean;
-      document.getElementById("serverNotice").textContent = "سرور روی " + clean + " تنظیم شد.";
-    }
-
-    function saveServerUrl() {
-      setServerBase(document.getElementById("serverUrlInput").value);
-      pollState();
-    }
-
-    function resetServerUrl() {
-      setServerBase(DEFAULT_SERVER);
-      pollState();
-    }
-
-    function setAuthBox(msg, cls = "") {
-      const box = document.getElementById("authMsgBox");
-      box.textContent = msg;
-      box.className = "auth-status" + (cls ? " " + cls : "");
-    }
-
-    async function apiGet(path, timeoutMs = 40000) {
-      const base = getServerBase();
-      const sep = path.includes("?") ? "&" : "?";
-      const url = base + path + sep + "_t=" + Date.now();
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        const text = await res.text();
-        let data = {};
-        try { data = JSON.parse(text); } catch (_) {
-          throw new Error("پاسخ نامعتبر از سرور");
-        }
-        if (!res.ok) throw new Error(data.msg || ("HTTP " + res.status));
-        return data;
-      } catch (err) {
-        if (err.name === "AbortError") throw new Error("مهلت زمانی درخواست تمام شد.");
-        throw err;
-      } finally {
-        clearTimeout(timer);
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-    }
+      resize();
+      window.addEventListener("resize", resize);
 
-    async function sendPhoneCode() {
-      if (isBusyAuth) return;
-      const phone = document.getElementById("phoneInput").value.trim();
-      if (!phone) {
-        setAuthBox("شماره تلفن معتبر نیست.", "err");
-        return;
-      }
-      isBusyAuth = true;
-      document.getElementById("sendCodeBtn").disabled = true;
-      setAuthBox("در حال ارسال کد به " + phone + "...");
-      try {
-        const d = await apiGet("/api/send_phone?phone=" + encodeURIComponent(phone));
-        setAuthBox(d.msg || "", d.ok ? "ok" : "err");
-        await pollState();
-      } catch (err) {
-        setAuthBox("خطا در ارسال کد: " + err.message, "err");
-      } finally {
-        isBusyAuth = false;
-        document.getElementById("sendCodeBtn").disabled = false;
-      }
-    }
-
-    async function verifyTgCode() {
-      if (isBusyAuth) return;
-      const code = document.getElementById("codeInput").value.trim();
-      const pw = document.getElementById("pass2faInput").value.trim();
-      if (!code && !pw) {
-        setAuthBox("کد تایید یا رمز دومرحله‌ای را وارد کنید.", "err");
-        return;
-      }
-      isBusyAuth = true;
-      document.getElementById("verifyCodeBtn").disabled = true;
-      setAuthBox("در حال تایید کد...");
-      try {
-        const d = await apiGet("/api/verify_code?code=" + encodeURIComponent(code) + "&password=" + encodeURIComponent(pw));
-        if (d.need_2fa) {
-          document.getElementById("pass2faGroup").style.display = "block";
-          setAuthBox(d.msg || "رمز دومرحله‌ای را وارد کنید.", "err");
-        } else if (d.ok) {
-          document.getElementById("pass2faGroup").style.display = "none";
-          document.getElementById("codeInput").value = "";
-          document.getElementById("pass2faInput").value = "";
-          setAuthBox(d.msg || "متصل شد.", "ok");
-        } else {
-          setAuthBox(d.msg || "خطا در تایید کد.", "err");
-        }
-        await pollState();
-      } catch (err) {
-        setAuthBox("خطا در تایید کد: " + err.message, "err");
-      } finally {
-        isBusyAuth = false;
-        document.getElementById("verifyCodeBtn").disabled = false;
-      }
-    }
-
-    async function switchAccount(key) {
-      try {
-        const d = await apiGet("/api/switch_account?key=" + encodeURIComponent(key), 15000);
-        if (d.ok) {
-          activeAccKey = d.active_acc_key || key;
-          userbotEnabled = !!d.userbot_enabled;
-          filteredChats = [];
-          applyLockUI();
-          if (!userbotEnabled && currentTab === "bot") {
-            switchTab("spam");
-          }
-          document.getElementById("actionMsg").textContent = d.auth_msg || "اکانت سوییچ شد.";
-          await pollState();
-        }
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا در سوییچ: " + err.message;
-      }
-    }
-
-    async function delAccount(idx) {
-      try {
-        await apiGet("/api/del_account?index=" + idx, 15000);
-        await pollState();
-      } catch (_) {}
-    }
-
-    function applyLockUI() {
-      document.getElementById("lockedBanner").style.display = userbotEnabled ? "block" : "none";
-      document.getElementById("botStatusText").textContent = userbotEnabled
-        ? "وضعیت ربات این اکانت: روشن (سلف فعال و سایر بخش‌ها قفل است)"
-        : "وضعیت ربات این اکانت: خاموش";
-
-      if (userbotEnabled && currentTab !== "bot") {
-        switchTab("bot");
-      }
-
-      const lockTargets = [
-        "perAccountArea",
-        "responderArea",
-        "remoteArea",
+      const cubes = [
+        { rx: 0.16, ry: 0.22, size: 34, speed: 0.008, phase: 0.4, color: "#38bdf8" },
+        { rx: 0.84, ry: 0.18, size: 28, speed: -0.011, phase: 1.9, color: "#bae6fd" },
+        { rx: 0.82, ry: 0.72, size: 40, speed: 0.007, phase: 3.1, color: "#38bdf8" },
+        { rx: 0.14, ry: 0.78, size: 26, speed: -0.009, phase: 4.5, color: "#bae6fd" }
       ];
-      lockTargets.forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.style.opacity = userbotEnabled ? "0.45" : "1";
-        el.querySelectorAll("input, textarea, button, select").forEach((ctrl) => {
-          ctrl.disabled = userbotEnabled;
-        });
-      });
 
-      if (!userbotEnabled) {
-        document.getElementById("joinAllBtn").disabled = !verifiedRemoteLink;
+      function drawPolygon(cx, cy, r, sides, angle, stroke, lineWidth, fill) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const a = (i * Math.PI * 2) / sides;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function drawWireCube(cx, cy, s, rot, color) {
+        const pts3d = [
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+          [-1, -1, 1],  [1, -1, 1],  [1, 1, 1],  [-1, 1, 1]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        const cosY = Math.cos(rot), sinY = Math.sin(rot);
+        const cosX = Math.cos(rot * 0.65), sinX = Math.sin(rot * 0.65);
+
+        const proj = pts3d.map(([x, y, z]) => {
+          const x1 = x * cosY - z * sinY;
+          const z1 = z * cosY + x * sinY;
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = z1 * cosX + y * sinX;
+          const scale = s / (2.6 - z2 * 0.45);
+          return [cx + x1 * scale, cy + y2 * scale];
+        });
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(proj[a][0], proj[a][1]);
+          ctx.lineTo(proj[b][0], proj[b][1]);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.55;
+        proj.forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      let t = 0;
+      function frame() {
+        t += 1;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.045)";
+        ctx.lineWidth = 1;
+        const step = 44;
+        for (let x = (t * 0.15) % step; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = (t * 0.1) % step; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        const cx = w * 0.5;
+        const cy = h * 0.34;
+        const baseR = Math.min(w, h) * 0.36;
+
+        drawPolygon(cx, cy, baseR, 6, t * 0.0025, "rgba(56, 189, 248, 0.22)", 1.3, null);
+        drawPolygon(cx, cy, baseR * 0.78, 8, -t * 0.0038, "rgba(186, 230, 253, 0.15)", 1.1, null);
+        drawPolygon(cx, cy, baseR * 0.54, 6, t * 0.0052, "rgba(56, 189, 248, 0.25)", 1.5, "rgba(56, 189, 248, 0.03)");
+
+        cubes.forEach(cb => {
+          const bob = Math.sin(t * 0.02 + cb.phase) * 8;
+          drawWireCube(w * cb.rx, h * cb.ry + bob, cb.size, t * cb.speed + cb.phase, cb.color);
+        });
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    const DEFAULT_SERVER_URL = "https://Dadada.onrender.com";
+    const SERVER_STORAGE_KEY = "telegram_on_server_url";
+    const TG_API_ID = 28039994;
+    const TG_API_HASH = "00877cdcd706564a4de6abf7f7d64349";
+
+    function normalizeServerUrl(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return DEFAULT_SERVER_URL;
+      if (!/^https?:\/\//i.test(s)) {
+        s = "https://" + s;
+      }
+      return s.replace(/\/+$/, "");
+    }
+
+    let SERVER_URL = normalizeServerUrl(localStorage.getItem(SERVER_STORAGE_KEY) || DEFAULT_SERVER_URL);
+    let API_BASE = SERVER_URL;
+
+    function syncServerUrlUi(msgText) {
+      document.getElementById("serverUrlLabel").innerText = SERVER_URL;
+      document.getElementById("serverUrlInp").value = SERVER_URL;
+      if (msgText !== undefined) {
+        document.getElementById("serverUrlMsg").innerText = msgText;
       }
     }
 
-    function switchTab(tab) {
-      if (userbotEnabled && tab !== "bot") {
-        document.getElementById("actionMsg").textContent = "ربات روی این اکانت روشن است؛ به اکانت دیگر سوییچ کنید یا ربات این اکانت را خاموش کنید.";
+    async function applyServerUrl() {
+      const inpVal = document.getElementById("serverUrlInp").value.trim();
+      if (!inpVal) {
+        document.getElementById("serverUrlMsg").innerText = "لطفاً آدرس سرور را وارد کنید.";
         return;
       }
-      currentTab = tab;
-      ["spam", "forward", "reply", "responder", "remote", "bot"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-      });
-      document.getElementById("perAccountArea").style.display = (tab === "spam" || tab === "forward" || tab === "reply") ? "block" : "none";
-      document.getElementById("responderArea").style.display = tab === "responder" ? "block" : "none";
-      document.getElementById("remoteArea").style.display = tab === "remote" ? "block" : "none";
-      document.getElementById("botArea").style.display = tab === "bot" ? "block" : "none";
-      document.getElementById("linkSourceGroup").style.display = (tab === "forward" || tab === "reply") ? "block" : "none";
-      document.getElementById("textInputGroup").style.display = (tab === "spam" || tab === "reply") ? "block" : "none";
+      SERVER_URL = normalizeServerUrl(inpVal);
+      API_BASE = SERVER_URL;
+      localStorage.setItem(SERVER_STORAGE_KEY, SERVER_URL);
+      syncServerUrlUi(`سرور روی ${SERVER_URL} تنظیم شد.`);
+      await pollState();
     }
 
-    function addExtraBox(containerId) {
-      const c = document.getElementById(containerId);
+    async function resetServerUrl() {
+      SERVER_URL = DEFAULT_SERVER_URL;
+      API_BASE = SERVER_URL;
+      localStorage.setItem(SERVER_STORAGE_KEY, SERVER_URL);
+      syncServerUrlUi(`به آدرس پیش‌فرض (${DEFAULT_SERVER_URL}) برگشت.`);
+      await pollState();
+    }
+
+    syncServerUrlUi("");
+
+    let mode = "self";
+    let isPolling = false;
+    let lastState = { accounts: [], active_acc_key: "", jobs: [], server_logs: [] };
+
+    let fwdConfirmed = false;
+    let fwdMeta = { chat_id: "", channel_name: "", msg_id: 0, text: "", link: "" };
+
+    let replyConfirmed = false;
+    let replyMeta = { chat_id: "", channel_name: "", msg_id: 0, text: "", link: "" };
+
+    let remoteConfirmed = false;
+    let remoteMeta = { title: "", link: "" };
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function setLiveVal(id, newVal) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const strVal = String(newVal ?? "-");
+      if (el.innerText !== strVal) {
+        el.innerText = strVal;
+        el.classList.remove("live-tick");
+        void el.offsetWidth;
+        el.classList.add("live-tick");
+        setTimeout(() => el.classList.remove("live-tick"), 240);
+      }
+    }
+
+    function updateTelemetryBars(pingStr, cpuStr, ramStr) {
+      const pingNum = parseFloat(String(pingStr).replace(/[^\d.]/g, "")) || 25;
+      const cpuNum = parseFloat(String(cpuStr).replace(/[^\d.]/g, "")) || 10;
+      const ramNum = parseFloat(String(ramStr).replace(/[^\d.]/g, "")) || 20;
+
+      const pBar = document.getElementById("pingBar");
+      const cBar = document.getElementById("cpuBar");
+      const rBar = document.getElementById("ramBar");
+
+      if (pBar) pBar.style.width = Math.min(100, Math.max(8, Math.round((pingNum / 400) * 100))) + "%";
+      if (cBar) cBar.style.width = Math.min(100, Math.max(6, Math.round(cpuNum))) + "%";
+      if (rBar) rBar.style.width = Math.min(100, Math.max(8, Math.round(ramNum))) + "%";
+    }
+
+    function initialLetter(name, phone) {
+      const src = String(name || phone || "T").trim();
+      const ch = src.replace(/^\+/, "").charAt(0);
+      return ch ? ch.toUpperCase() : "T";
+    }
+
+    async function api(path) {
+      const sep = path.includes("?") ? "&" : "?";
+      const fullPath = `${path}${sep}api_id=${TG_API_ID}&api_hash=${encodeURIComponent(TG_API_HASH)}`;
+      const res = await fetch(API_BASE + fullPath, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    function addTextField(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
       const ta = document.createElement("textarea");
-      ta.className = containerId === "respTextsContainer" ? "resp-text-item" : "main-text-item";
-      ta.rows = 2;
-      ta.style.marginTop = "6px";
-      ta.placeholder = "متن جدید...";
-      c.appendChild(ta);
+      ta.className = "txt-box";
+      ta.placeholder = "متن جدید را وارد کنید...";
+      box.appendChild(ta);
+      ta.focus();
     }
 
-    function collectBoxes(selector) {
-      return Array.from(document.querySelectorAll(selector))
-        .map((el) => el.value.trim())
+    function collectTexts(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return [];
+      return Array.from(box.querySelectorAll("textarea"))
+        .map(el => el.value.trim())
         .filter(Boolean);
     }
 
-    async function fetchMsgFromLink() {
-      const link = document.getElementById("msgLinkInput").value.trim();
-      if (!link) return;
+    function resetSingleFieldList(containerId, ph) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = `<textarea class="txt-box" placeholder="${esc(ph)}"></textarea>`;
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tabRemote").className = "top-tab" + (m === "remote" ? " active" : "");
+      document.getElementById("tabSelf").className = "top-tab" + (m === "self" ? " active" : "");
+      document.getElementById("tabSpam").className = "top-tab" + (m === "spam" ? " active" : "");
+      document.getElementById("tabForward").className = "top-tab" + (m === "forward" ? " active" : "");
+      document.getElementById("tabReply").className = "top-tab" + (m === "reply" ? " active" : "");
+      document.getElementById("tabAutoReply").className = "top-tab" + (m === "auto_reply" ? " active" : "");
+
+      document.getElementById("remoteSection").style.display = m === "remote" ? "block" : "none";
+      document.getElementById("selfSection").style.display = m === "self" ? "block" : "none";
+      document.getElementById("spamSection").style.display = m === "spam" ? "block" : "none";
+      document.getElementById("forwardSection").style.display = m === "forward" ? "block" : "none";
+      document.getElementById("replySection").style.display = m === "reply" ? "block" : "none";
+      document.getElementById("autoReplySection").style.display = m === "auto_reply" ? "block" : "none";
+
+      const showChats = (m === "spam" || m === "forward" || m === "reply");
+      document.getElementById("chatPickerRow").style.display = showChats ? "flex" : "none";
+      document.getElementById("chatsBox").style.display = showChats ? "flex" : "none";
+    }
+
+    function fillTargetInput(val) {
+      if (mode === "forward") {
+        document.getElementById("fwdTargetInp").value = val;
+      } else if (mode === "spam") {
+        document.getElementById("spamTargetInp").value = val;
+      } else if (mode === "reply") {
+        replyMeta.chat_id = val;
+        document.getElementById("replyChatId").innerText = val;
+        document.getElementById("replyPreview").style.display = "block";
+      }
+    }
+
+    async function sendPhone() {
+      const p = document.getElementById("phoneInp").value.trim();
+      if (!p) return;
+      document.getElementById("codeWrap").style.display = "block";
+      document.getElementById("authMsg").innerText = "در حال ارسال کد تلگرام از سرور...";
       try {
-        const q = "/api/fetch_msg?link=" + encodeURIComponent(link) + "&acc_key=" + encodeURIComponent(activeAccKey);
-        const res = await apiGet(q, 25000);
-        if (res.ok) {
-          const firstBox = document.querySelector(".main-text-item");
-          if (firstBox && res.text) firstBox.value = res.text;
-          document.getElementById("actionMsg").textContent = res.source_label || "پیام دریافت شد.";
-        } else {
-          document.getElementById("actionMsg").textContent = res.msg || "خطا در دریافت پیام.";
+        const res = await api("/api/send_phone?phone=" + encodeURIComponent(p));
+        document.getElementById("authMsg").innerText = res.msg || res.auth_msg || "";
+      } catch (e) {
+        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور.";
+      }
+      await pollState();
+    }
+
+    async function verifyCode() {
+      const c = document.getElementById("codeInp").value.trim();
+      if (!c) return;
+      document.getElementById("authMsg").innerText = "در حال تایید کد روی سرور...";
+      try {
+        const res = await api("/api/verify_code?code=" + encodeURIComponent(c));
+        document.getElementById("authMsg").innerText = res.msg || res.auth_msg || "";
+        if (res.ok && !res.need_2fa) {
+          document.getElementById("codeInp").value = "";
+          document.getElementById("codeWrap").style.display = "none";
         }
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      } catch (e) {
+        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور.";
       }
+      await pollState();
     }
 
-    async function loadChats(kind, mode) {
+    async function verifyTwoFa() {
+      const pw = document.getElementById("twoFaInp").value.trim();
+      if (!pw) return;
+      document.getElementById("authMsg").innerText = "در حال تایید رمز دومرحله‌ای...";
       try {
-        const q = "/api/groups?kind=" + encodeURIComponent(kind) + "&acc_key=" + encodeURIComponent(activeAccKey);
-        const list = await apiGet(q, 25000);
-        const arr = Array.isArray(list) ? list : [];
-        filteredChats = arr.filter((x) => (kind === "group" ? x.kind === "group" : x.kind === "private"));
-        document.getElementById("actionMsg").textContent =
-          (kind === "group" ? "تعداد گروه‌ها: " : "تعداد چت‌های شخصی: ") + filteredChats.length;
-        const inpId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
-        document.getElementById(inpId).value = "";
-        onChatSearch(mode);
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
-      }
-    }
-
-    function onChatSearch(mode) {
-      const inpId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
-      const dropId = mode === "resp" ? "respSearchDrop" : "chatSearchDrop";
-      const q = (document.getElementById(inpId).value || "").trim().toLowerCase();
-      const drop = document.getElementById(dropId);
-      if (!filteredChats.length) {
-        drop.style.display = "none";
-        return;
-      }
-      const matches = q
-        ? filteredChats.filter((it) => String(it.name || "").toLowerCase().includes(q) || String(it.id || "").toLowerCase().includes(q))
-        : filteredChats.slice(0, 25);
-      lastSearchMatches = matches.slice(0, 25);
-      if (!lastSearchMatches.length) {
-        drop.innerHTML = '<div class="search-item"><div class="search-sub">موردی پیدا نشد.</div></div>';
-        drop.style.display = "block";
-        return;
-      }
-      drop.innerHTML = lastSearchMatches.map((it, idx) => `
-        <div class="search-item" onclick="selectSearchedChat(${idx}, '${mode}')">
-          <div><strong>${escapeHtml(it.name || it.id)}</strong></div>
-          <div class="search-sub">ID: ${escapeHtml(it.id)}</div>
-        </div>
-      `).join("");
-      drop.style.display = "block";
-    }
-
-    function selectSearchedChat(idx, mode) {
-      const it = lastSearchMatches[idx];
-      if (!it) return;
-      const targetId = mode === "resp" ? "respDestInput" : "targetInput";
-      const searchId = mode === "resp" ? "respSearchInput" : "chatSearchInput";
-      const dropId = mode === "resp" ? "respSearchDrop" : "chatSearchDrop";
-      document.getElementById(targetId).value = String(it.id);
-      document.getElementById(searchId).value = it.name || String(it.id);
-      document.getElementById(dropId).style.display = "none";
-    }
-
-    document.addEventListener("click", (ev) => {
-      if (!ev.target.closest(".search-wrap")) {
-        document.getElementById("chatSearchDrop").style.display = "none";
-        document.getElementById("respSearchDrop").style.display = "none";
-      }
-    });
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    async function createJob() {
-      const texts = collectBoxes(".main-text-item");
-      const q = new URLSearchParams({
-        acc_key: activeAccKey,
-        mode: currentTab,
-        targets: document.getElementById("targetInput").value.trim(),
-        link: document.getElementById("msgLinkInput").value.trim(),
-        texts: texts.join("\n|||\n"),
-        delay_sec: document.getElementById("delaySecInput").value || "1.5",
-        max_count: document.getElementById("maxCountInput").value || "0",
-      });
-      try {
-        const res = await apiGet("/api/add_job?" + q.toString(), 20000);
-        document.getElementById("actionMsg").textContent = res.msg || "";
-        await pollState();
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
-      }
-    }
-
-    function enforceRespBurstMaxFive(el) {
-      const v = parseInt(el.value || "1", 10);
-      if (v > 5) el.value = "5";
-      if (v < 1) el.value = "1";
-    }
-
-    async function identifyResponderUser() {
-      const query = document.getElementById("respUserQueryInput").value.trim();
-      confirmedRespUser = null;
-      pendingRespUser = null;
-      document.getElementById("respConfirmBox").style.display = "none";
-      if (!query) return;
-
-      try {
-        const q = "/api/identify_user?query=" + encodeURIComponent(query) + "&acc_key=" + encodeURIComponent(activeAccKey);
-        const res = await apiGet(q, 30000);
+        const res = await api("/api/verify_code?password=" + encodeURIComponent(pw));
+        document.getElementById("authMsg").innerText = res.msg || res.auth_msg || "";
         if (res.ok) {
-          pendingRespUser = { user_id: res.user_id, user_name: res.user_name };
-          document.getElementById("respConfirmText").textContent =
-            `اکانت کاربر: «${res.user_name}» (ID: ${res.user_id}) — تایید می‌کنید؟`;
-          document.getElementById("respConfirmBox").style.display = "block";
-        } else {
-          document.getElementById("actionMsg").textContent = res.msg || "کاربر پیدا نشد.";
+          document.getElementById("twoFaInp").value = "";
+          document.getElementById("twoFaWrap").style.display = "none";
         }
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+      } catch (e) {
+        document.getElementById("authMsg").innerText = "خطا در ارتباط با سرور.";
       }
+      await pollState();
     }
 
-    function confirmResponderUser(ok) {
-      document.getElementById("respConfirmBox").style.display = "none";
-      if (ok && pendingRespUser) {
-        confirmedRespUser = { ...pendingRespUser };
-        document.getElementById("actionMsg").textContent = `کاربر «${confirmedRespUser.user_name}» تایید شد.`;
-      } else {
-        confirmedRespUser = null;
-        document.getElementById("actionMsg").textContent = "تایید کاربر لغو شد.";
-      }
+    async function switchAcc(key) {
+      await api("/api/switch_account?key=" + encodeURIComponent(key));
+      await pollState();
     }
 
-    async function createResponder() {
-      if (!confirmedRespUser || !confirmedRespUser.user_id) {
-        document.getElementById("actionMsg").textContent = "ابتدا کاربر را شناسایی و تایید کنید.";
-        return;
-      }
-      const burstEl = document.getElementById("respBurstInput");
-      enforceRespBurstMaxFive(burstEl);
-      const texts = collectBoxes(".resp-text-item");
-      const q = new URLSearchParams({
-        acc_key: activeAccKey,
-        user_id: String(confirmedRespUser.user_id),
-        user_name: confirmedRespUser.user_name,
-        dest: document.getElementById("respDestInput").value.trim(),
-        texts: texts.join("\n|||\n"),
-        delay_sec: document.getElementById("respDelayInput").value || "0.001",
-        burst_count: burstEl.value || "1",
-      });
+    async function delAcc(idx) {
+      await api("/api/del_account?index=" + encodeURIComponent(idx));
+      await pollState();
+    }
+
+    async function fetchChats(kind) {
+      const box = document.getElementById("chatsBox");
+      box.innerHTML = '<span class="small">در حال دریافت از سرور...</span>';
       try {
-        const res = await apiGet("/api/add_responder?" + q.toString(), 20000);
-        document.getElementById("actionMsg").textContent = res.msg || "";
-        await pollState();
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+        const accKey = lastState.active_acc_key || "";
+        const arr = await api(`/api/groups?acc_key=${encodeURIComponent(accKey)}&kind=${encodeURIComponent(kind)}`);
+        if (!Array.isArray(arr) || !arr.length) {
+          box.innerHTML = `<span class="small">موردی برای ${kind === "group" ? "گروه" : "شخصی"} یافت نشد</span>`;
+          return;
+        }
+        box.innerHTML = arr.slice(0, 35).map(ch => {
+          const idVal = String(ch.id || "").replace(/'/g, "\\'");
+          const lbl = `${kind === "group" ? "[گروه]" : "[پی‌وی]"} ${ch.name || ch.id}`;
+          return `<button type="button" class="cbtn" onclick="fillTargetInput('${idVal}')">${esc(lbl)}</button>`;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = '<span class="small">خطا در دریافت لیست</span>';
       }
-    }
-
-    async function responderCtrl(id, act) {
-      try {
-        await apiGet("/api/responder_ctrl?id=" + encodeURIComponent(id) + "&act=" + encodeURIComponent(act), 15000);
-        await pollState();
-      } catch (_) {}
     }
 
     async function inspectRemoteLink() {
-      const link = document.getElementById("remoteLinkInput").value.trim();
-      verifiedRemoteLink = "";
-      document.getElementById("joinAllBtn").disabled = true;
-      document.getElementById("remoteConfirmBox").style.display = "none";
-      if (!link) return;
+      const link = document.getElementById("remoteLinkInp").value.trim();
+      const statusEl = document.getElementById("remoteStatusMsg");
+      if (!link) {
+        statusEl.innerText = "ابتدا لینک گروه تلگرام را وارد کنید.";
+        return;
+      }
+      remoteConfirmed = false;
+      document.getElementById("remoteConfirmBadge").innerText = "";
+      document.getElementById("remoteResultsList").innerHTML = "";
+      statusEl.innerText = "در حال بررسی لینک و دریافت نام گروه از تلگرام...";
 
       try {
-        const res = await apiGet("/api/remote_inspect?link=" + encodeURIComponent(link), 20000);
-        if (res.ok) {
-          document.getElementById("remoteConfirmText").textContent =
-            `اسم گروه: «${res.title}» (${res.type_label} | ${res.members_count} عضو) — این گروهه؟`;
-          document.getElementById("remoteConfirmBox").style.display = "block";
-          document.getElementById("remoteResultBox").textContent = "";
-        } else {
-          document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
+        const accKey = lastState.active_acc_key || "";
+        const data = await api(`/api/remote_inspect?link=${encodeURIComponent(link)}&acc_key=${encodeURIComponent(accKey)}`);
+        if (!data.ok) {
+          document.getElementById("remoteGroupCard").style.display = "none";
+          statusEl.innerText = data.msg || "گروه پیدا نشد.";
+          return;
         }
-      } catch (err) {
-        document.getElementById("remoteResultBox").textContent = "خطا: " + err.message;
+        remoteMeta = { title: data.title || "", link: data.link || link };
+        document.getElementById("remoteGroupTitle").innerText = data.title || "-";
+        document.getElementById("remoteGroupType").innerText = data.type_label || "-";
+        document.getElementById("remoteGroupMembers").innerText = data.members_count ? `${data.members_count} نفر` : "نامشخص";
+        document.getElementById("remoteGroupCard").style.display = "block";
+        statusEl.innerText = "نام گروه نمایش داده شد؛ اگر درست است روی «تایید همین گروه است» بزن.";
+      } catch (e) {
+        statusEl.innerText = "خطا در ارتباط با سرور.";
       }
     }
 
-    function confirmRemoteGroup(confirmed) {
-      document.getElementById("remoteConfirmBox").style.display = "none";
-      if (confirmed) {
-        verifiedRemoteLink = document.getElementById("remoteLinkInput").value.trim();
-        document.getElementById("joinAllBtn").disabled = false;
-        document.getElementById("remoteResultBox").textContent = "تایید شد. «عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت» را بزنید.";
-      } else {
-        verifiedRemoteLink = "";
-        document.getElementById("joinAllBtn").disabled = true;
-        document.getElementById("remoteResultBox").textContent = "لغو شد.";
-      }
+    function confirmRemoteGroup() {
+      if (!remoteMeta.title) return;
+      remoteConfirmed = true;
+      document.getElementById("remoteConfirmBadge").innerText = "تایید شد";
+      document.getElementById("remoteStatusMsg").innerText = `گروه «${remoteMeta.title}» تایید شد. حالا «عضو شدن همه اکانت‌ها» را بزن.`;
     }
 
-    async function joinAllAccounts() {
-      const link = verifiedRemoteLink || document.getElementById("remoteLinkInput").value.trim();
-      if (!link) return;
-      document.getElementById("remoteResultBox").textContent = "در حال عضویت هم‌زمان همه اکانت‌ها از طریق لینک دعوت...";
+    async function joinAllAccountsRemote() {
+      const link = document.getElementById("remoteLinkInp").value.trim();
+      const statusEl = document.getElementById("remoteStatusMsg");
+      const listEl = document.getElementById("remoteResultsList");
+      const btn = document.getElementById("remoteJoinBtn");
+
+      if (!link) {
+        statusEl.innerText = "لینک گروه را وارد کنید.";
+        return;
+      }
+      if (!remoteConfirmed) {
+        statusEl.innerText = "ابتدا لینک را بررسی کن و دکمه «تایید همین گروه است» را بزن.";
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.innerText = `در حال عضو کردن هم‌زمان تمام اکانت‌ها در «${remoteMeta.title}»...`;
+      listEl.innerHTML = "";
+
       try {
-        const res = await apiGet("/api/remote_join_all?link=" + encodeURIComponent(link), 45000);
-        if (res.ok) {
-          const lines = (res.results || []).map((r) => `${r.name}: ${r.status}`);
-          const head = res.summary_line ? (res.summary_line + "\n\n") : "";
-          document.getElementById("remoteResultBox").textContent = head + lines.join("\n");
-        } else {
-          document.getElementById("remoteResultBox").textContent = res.msg || "خطا";
+        const out = await api(`/api/remote_join_all?link=${encodeURIComponent(link)}`);
+        if (!out.ok) {
+          statusEl.innerText = out.msg || "خطا در عضویت گروهی";
+          return;
         }
-      } catch (err) {
-        document.getElementById("remoteResultBox").textContent = "خطا: " + err.message;
+        statusEl.innerText = `انجام شد! ${out.ok_count} از ${out.total} اکانت در ${out.total_ms} میلی‌ثانیه عضو شدند.`;
+        const resArr = Array.isArray(out.results) ? out.results : [];
+        listEl.innerHTML = resArr.map(r => {
+          return `<div class="item" style="border-right-color:${r.ok ? "#16c765" : "#e12d39"};">
+            <div class="row" style="justify-content:space-between; margin-top:0;">
+              <b>${esc(r.name || r.key)}</b>
+              <span style="color:${r.ok ? "#7dd3fc" : "#ff6b6b"}; font-weight:800;">${esc(r.status)} (${r.ms}ms)</span>
+            </div>
+          </div>`;
+        }).join("");
+        await pollState();
+      } catch (e) {
+        statusEl.innerText = "خطا در ارسال دستور عضویت گروهی.";
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    async function setUserbotMode(enable) {
+    function resetRemoteForm() {
+      document.getElementById("remoteLinkInp").value = "";
+      document.getElementById("remoteGroupCard").style.display = "none";
+      document.getElementById("remoteConfirmBadge").innerText = "";
+      document.getElementById("remoteStatusMsg").innerText = "";
+      document.getElementById("remoteResultsList").innerHTML = "";
+      remoteConfirmed = false;
+      remoteMeta = { title: "", link: "" };
+    }
+
+    function resetSpamForm() {
+      document.getElementById("spamTargetInp").value = "";
+      resetSingleFieldList("spamTextsList", "متن را وارد کنید...");
+      document.getElementById("spamMaxInp").value = "1000";
+      document.getElementById("spamMsg").innerText = "فرم ارسال پیام آماده ثبت روی سرور است.";
+    }
+
+    function resetForwardForm() {
+      document.getElementById("fwdTargetInp").value = "";
+      document.getElementById("fwdLinkInp").value = "";
+      document.getElementById("fwdMsgText").value = "";
+      document.getElementById("fwdMaxInp").value = "0";
+      document.getElementById("fwdPreview").style.display = "none";
+      document.getElementById("fwdConfirmStatus").innerText = "";
+      fwdConfirmed = false;
+      fwdMeta = { chat_id: "", channel_name: "", msg_id: 0, text: "", link: "" };
+      document.getElementById("fwdMsg").innerText = "فرم فوروارد آماده ثبت روی سرور است.";
+    }
+
+    function resetReplyForm() {
+      document.getElementById("replyLinkInp").value = "";
+      document.getElementById("replySourceText").value = "";
+      document.getElementById("replyChatName").innerText = "-";
+      document.getElementById("replyChatId").innerText = "-";
+      document.getElementById("replyMsgId").innerText = "-";
+      document.getElementById("replyPreview").style.display = "none";
+      document.getElementById("replySourceStatus").innerText = "";
+      resetSingleFieldList("replyTextsList", "متن ریپلای را وارد کنید...");
+      document.getElementById("replySecInp").value = "2";
+      document.getElementById("replyMaxInp").value = "0";
+      replyConfirmed = false;
+      replyMeta = { chat_id: "", channel_name: "", msg_id: 0, text: "", link: "" };
+      document.getElementById("replyMsg").innerText = "فرم ریپلای آماده ثبت روی سرور است.";
+    }
+
+    async function findFwdMsg() {
+      const link = document.getElementById("fwdLinkInp").value.trim();
+      if (!link) return;
+      fwdConfirmed = false;
+      document.getElementById("fwdConfirmStatus").innerText = "";
+      document.getElementById("fwdPreview").style.display = "block";
+      document.getElementById("fwdChatName").innerText = "در حال جستجو...";
+      document.getElementById("fwdChatId").innerText = "-";
+      document.getElementById("fwdMsgId").innerText = "-";
+      document.getElementById("fwdMsgText").value = "";
+
       try {
-        const q = "/api/userbot_toggle?state=" + (enable ? "on" : "off") + "&acc_key=" + encodeURIComponent(activeAccKey);
-        const res = await apiGet(q, 20000);
-        userbotEnabled = !!res.enabled;
-        applyLockUI();
-        document.getElementById("actionMsg").textContent = res.msg || "";
-        await pollState();
-      } catch (err) {
-        document.getElementById("actionMsg").textContent = "خطا: " + err.message;
+        const accKey = lastState.active_acc_key || "";
+        const data = await api(`/api/fetch_msg?link=${encodeURIComponent(link)}&acc_key=${encodeURIComponent(accKey)}`);
+        if (!data.ok) {
+          document.getElementById("fwdChatName").innerText = data.msg || "یافت نشد";
+          return;
+        }
+        fwdMeta = {
+          chat_id: data.chat_id || "",
+          channel_name: data.channel_name || data.chat_id || "",
+          msg_id: data.msg_id || 0,
+          text: data.text || "",
+          link: data.link || link
+        };
+        document.getElementById("fwdChatName").innerText = fwdMeta.channel_name;
+        document.getElementById("fwdChatId").innerText = fwdMeta.chat_id;
+        document.getElementById("fwdMsgId").innerText = fwdMeta.msg_id;
+        document.getElementById("fwdMsgText").value = fwdMeta.text;
+        document.getElementById("fwdConfirmStatus").innerText = data.source_label || "";
+      } catch (e) {
+        document.getElementById("fwdChatName").innerText = "خطا در خواندن پیام";
       }
     }
 
-    async function jobCtrl(id, act) {
+    function confirmFwdMsg() {
+      const txt = document.getElementById("fwdMsgText").value.trim();
+      if (!txt && !fwdMeta.msg_id) {
+        document.getElementById("fwdConfirmStatus").innerText = "محتوا یا شناسه پیام خالی است";
+        return;
+      }
+      fwdMeta.text = txt;
+      fwdConfirmed = true;
+      document.getElementById("fwdConfirmStatus").innerText = "تایید شد";
+    }
+
+    async function findReplyMsg() {
+      const link = document.getElementById("replyLinkInp").value.trim();
+      if (!link) return;
+      replyConfirmed = false;
+      document.getElementById("replySourceStatus").innerText = "";
+      document.getElementById("replyPreview").style.display = "block";
+      document.getElementById("replyChatName").innerText = "در حال جستجو...";
+      document.getElementById("replyChatId").innerText = "-";
+      document.getElementById("replyMsgId").innerText = "-";
+      document.getElementById("replySourceText").value = "";
+
       try {
-        await apiGet("/api/job_ctrl?id=" + encodeURIComponent(id) + "&act=" + encodeURIComponent(act), 15000);
-        await pollState();
-      } catch (_) {}
+        const accKey = lastState.active_acc_key || "";
+        const data = await api(`/api/fetch_msg?link=${encodeURIComponent(link)}&acc_key=${encodeURIComponent(accKey)}`);
+        if (!data.ok) {
+          document.getElementById("replyChatName").innerText = data.msg || "یافت نشد";
+          return;
+        }
+        replyMeta = {
+          chat_id: data.chat_id || "",
+          channel_name: data.channel_name || data.chat_id || "",
+          msg_id: data.msg_id || 0,
+          text: data.text || "",
+          link: data.link || link
+        };
+        document.getElementById("replyChatName").innerText = replyMeta.channel_name;
+        document.getElementById("replyChatId").innerText = replyMeta.chat_id;
+        document.getElementById("replyMsgId").innerText = replyMeta.msg_id;
+        document.getElementById("replySourceText").value = replyMeta.text;
+        document.getElementById("replySourceStatus").innerText = data.source_label || "";
+      } catch (e) {
+        document.getElementById("replyChatName").innerText = "خطا در خواندن پیام";
+      }
+    }
+
+    function confirmReplySource() {
+      const txt = document.getElementById("replySourceText").value.trim();
+      replyMeta.text = txt;
+      replyConfirmed = true;
+      document.getElementById("replySourceStatus").innerText = "تایید شد";
+      const customTexts = collectTexts("replyTextsList");
+      if (!customTexts.length && txt) {
+        const firstBox = document.querySelector("#replyTextsList textarea");
+        if (firstBox && !firstBox.value.trim()) {
+          firstBox.value = txt;
+        }
+      }
+    }
+
+    async function addSpamJob() {
+      const msgEl = document.getElementById("spamMsg");
+      const accKey = lastState.active_acc_key || "";
+      const target = document.getElementById("spamTargetInp").value.trim();
+      const delaySec = Math.max(0.1, Number(document.getElementById("spamSecInp").value || 2));
+      const maxCount = Math.max(0, Number(document.getElementById("spamMaxInp").value || 0));
+      const texts = collectTexts("spamTextsList");
+
+      if (!target) { msgEl.innerText = "مقصد را وارد کنید."; return; }
+      if (!texts.length) { msgEl.innerText = "حداقل یک متن وارد کنید."; return; }
+
+      const url = `/api/add_job?mode=spam&acc_key=${encodeURIComponent(accKey)}&targets=${encodeURIComponent(target)}&delay_sec=${encodeURIComponent(delaySec)}&max_count=${encodeURIComponent(maxCount)}&texts=${encodeURIComponent(JSON.stringify(texts))}`;
+      const out = await api(url);
+      msgEl.innerText = out.msg || "روی سرور ثبت شد.";
+      await pollState();
+    }
+
+    async function addForwardJob() {
+      const msgEl = document.getElementById("fwdMsg");
+      const accKey = lastState.active_acc_key || "";
+      const target = document.getElementById("fwdTargetInp").value.trim();
+      const delaySec = Math.max(0.1, Number(document.getElementById("fwdSecInp").value || 2));
+      const maxCount = Math.max(0, Number(document.getElementById("fwdMaxInp").value || 0));
+      const linkVal = document.getElementById("fwdLinkInp").value.trim();
+      const curTxt = document.getElementById("fwdMsgText").value.trim();
+
+      if (!target) { msgEl.innerText = "مقصد را وارد کنید."; return; }
+      if (!linkVal) { msgEl.innerText = "لینک پیام را وارد کنید."; return; }
+      if (!fwdConfirmed) { msgEl.innerText = "ابتدا پیام را پیدا و «تایید محتوای پیام» را بزنید."; return; }
+
+      const finalPayload = curTxt || fwdMeta.text || "";
+      const url = `/api/add_job?mode=forward&acc_key=${encodeURIComponent(accKey)}&targets=${encodeURIComponent(target)}&delay_sec=${encodeURIComponent(delaySec)}&max_count=${encodeURIComponent(maxCount)}&link=${encodeURIComponent(linkVal)}&source_chat=${encodeURIComponent(fwdMeta.chat_id)}&msg_id=${encodeURIComponent(fwdMeta.msg_id)}&payload=${encodeURIComponent(finalPayload)}`;
+      const out = await api(url);
+      msgEl.innerText = out.msg || "روی سرور ثبت شد.";
+      await pollState();
+    }
+
+    async function addReplyJob() {
+      const msgEl = document.getElementById("replyMsg");
+      const accKey = lastState.active_acc_key || "";
+      const linkVal = document.getElementById("replyLinkInp").value.trim();
+      const delaySec = Math.max(0.1, Number(document.getElementById("replySecInp").value || 2));
+      const maxCount = Math.max(0, Number(document.getElementById("replyMaxInp").value || 0));
+      const sourceTxt = document.getElementById("replySourceText").value.trim();
+
+      if (!linkVal) { msgEl.innerText = "ابتدا لینک پیام را وارد کنید."; return; }
+      if (!replyConfirmed) { msgEl.innerText = "ابتدا «پیدا کردن پیام» و «تایید محتوای پیام» را بزنید."; return; }
+
+      let texts = collectTexts("replyTextsList");
+      if (!texts.length && (sourceTxt || replyMeta.text)) {
+        texts = [sourceTxt || replyMeta.text];
+      }
+      if (!texts.length) {
+        msgEl.innerText = "متن ریپلای را وارد کنید.";
+        return;
+      }
+
+      const targetChat = replyMeta.chat_id || "";
+      const msgId = replyMeta.msg_id || 0;
+      const url = `/api/add_job?mode=reply&acc_key=${encodeURIComponent(accKey)}&targets=${encodeURIComponent(targetChat)}&source_chat=${encodeURIComponent(targetChat)}&msg_id=${encodeURIComponent(msgId)}&link=${encodeURIComponent(linkVal)}&delay_sec=${encodeURIComponent(delaySec)}&max_count=${encodeURIComponent(maxCount)}&texts=${encodeURIComponent(JSON.stringify(texts))}`;
+      const out = await api(url);
+      msgEl.innerText = out.msg || "روی سرور ثبت شد.";
+      await pollState();
+    }
+
+    async function addAutoReplyJob() {
+      const msgEl = document.getElementById("autoReplyMsg");
+      const accKey = lastState.active_acc_key || "";
+      const txt = document.getElementById("autoReplyTextInp").value.trim();
+      const targets = document.getElementById("autoReplyTargetInp").value.trim() || "all_chats";
+      if (!txt) {
+        msgEl.innerText = "متن پاسخگو را وارد کنید.";
+        return;
+      }
+      const url = `/api/add_job?mode=auto_reply&acc_key=${encodeURIComponent(accKey)}&targets=${encodeURIComponent(targets)}&payload=${encodeURIComponent(txt)}`;
+      const out = await api(url);
+      msgEl.innerText = out.msg || "پاسخگو ثبت شد.";
+      await pollState();
+    }
+
+    async function ctrlJob(id, act) {
+      await api(`/api/job_ctrl?id=${encodeURIComponent(id)}&act=${encodeURIComponent(act)}`);
+      await pollState();
     }
 
     async function clearServerLogs() {
-      try {
-        await apiGet("/api/clear_logs", 10000);
-        await pollState();
-      } catch (_) {}
+      await api("/api/clear_logs");
+      await pollState();
     }
 
-    function renderState(s) {
-      if (!s) return;
-      document.getElementById("pingVal").textContent = s.ping || "-- ms";
-      document.getElementById("cpuVal").textContent = (s.cpu || "0") + "%";
-      document.getElementById("ramVal").textContent = (s.ram || "0") + "%";
+    function renderUI() {
+      const accs = Array.isArray(lastState.accounts) ? lastState.accounts : [];
+      const jobs = Array.isArray(lastState.jobs) ? lastState.jobs : [];
+      const logs = Array.isArray(lastState.server_logs) ? lastState.server_logs : [];
 
-      const accs = s.accounts || [];
-      const jobsList = s.jobs || [];
-      const respList = s.responders || [];
-      const activeCnt = jobsList.filter((j) => j.running).length;
-      const okTotal = jobsList.reduce((acc, j) => acc + (parseInt(j.ok || 0, 10) || 0), 0);
+      const activeJobsCnt = jobs.filter(j => j.running).length;
 
-      activeAccKey = s.active_acc_key || activeAccKey;
-      const activeObj = accs.find((a) => a.active || a.key === activeAccKey);
-      const activeLabel = activeObj ? (activeObj.name || activeObj.phone) : "-";
-      document.getElementById("activeAccNameLabel").textContent = activeLabel;
-      document.getElementById("botAccLabel").textContent = activeLabel;
+      setLiveVal("pingVal", lastState.ping || "-");
+      setLiveVal("cpuVal", lastState.cpu ?? "-");
+      setLiveVal("ramVal", lastState.ram ?? "-");
+      updateTelemetryBars(lastState.ping, lastState.cpu, lastState.ram);
 
-      userbotEnabled = activeObj ? !!activeObj.userbot_on : !!s.userbot_enabled;
-      applyLockUI();
+      document.getElementById("authMsg").innerText = lastState.auth_msg || "";
+      document.getElementById("twoFaWrap").style.display = lastState.need_2fa ? "block" : "none";
 
-      document.getElementById("accCountVal").textContent = accs.length;
-      document.getElementById("savedAccTitleCount").textContent = accs.length;
-      document.getElementById("activeJobsVal").textContent = activeCnt;
-      document.getElementById("okSentVal").textContent = okTotal;
+      setLiveVal("accCnt", accs.length);
+      document.getElementById("accBadgeCount").innerText = accs.length;
+      setLiveVal("runCnt", activeJobsCnt);
+      setLiveVal("okCnt", jobs.reduce((s, j) => s + (Number(j.ok) || 0), 0));
 
-      if (!isBusyAuth && s.auth_msg) {
-        setAuthBox(s.auth_msg, s.tg_connected ? "ok" : "");
-      }
-
-      const accContainer = document.getElementById("accountsList");
+      const accEl = document.getElementById("accList");
       if (!accs.length) {
-        accContainer.textContent = "اکانتی ثبت نشده است.";
+        accEl.innerHTML = '<div class="small">اکانتی ثبت نشده است.</div>';
       } else {
-        accContainer.innerHTML = accs.map((a, idx) => `
-          <div class="acc-item ${a.active ? 'is-active' : ''}">
-            <div>
-              <strong>${escapeHtml(a.name || a.phone)}</strong> (${escapeHtml(a.phone)})
-              <span style="color:${a.connected ? '#16a34a' : '#dc2626'}">${a.connected ? '● متصل' : '○ قطع'}</span>
-              ${a.userbot_on ? '<span style="color:#d97706;font-weight:bold;"> [ربات روشن]</span>' : ''}
+        accEl.innerHTML = accs.map((a, idx) => {
+          const isAct = a.active || a.key === lastState.active_acc_key;
+          const letter = esc(initialLetter(a.name, a.phone));
+          return `<div class="item ${isAct ? "active-acc" : ""}">
+            <div class="acc-row">
+              <div class="acc-info">
+                <div class="avatar-circle">${letter}</div>
+                <div>
+                  <div><b style="color:var(--ink-dark);">${esc(a.name || a.phone || a.key)}</b></div>
+                  <div class="small" style="margin-top:2px; font-family:'JetBrains Mono',monospace;" dir="ltr">${esc(a.phone || "")}</div>
+                  <div class="small" style="margin-top:2px; font-weight:700; color:${a.connected ? "#15803d" : "#b45309"};">• ${a.connected ? "متصل به تلگرام" : "در حال اتصال"}</div>
+                </div>
+              </div>
+              <div class="row" style="margin-top:0;">
+                ${!isAct ? `<button type="button" class="mini btn-sky" onclick="switchAcc('${esc(a.key)}')">انتخاب اکانت</button>` : `<span class="ok-txt" style="margin-top:0;">فعال</span>`}
+                <button type="button" class="mini btn-red" onclick="delAcc(${idx})">حذف</button>
+              </div>
             </div>
-            <div class="row">
-              ${a.active
-                ? `<span style="font-size:11px;color:#2563eb;font-weight:bold;">فعال</span>`
-                : `<button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="switchAccount('${escapeHtml(a.key)}')">سوییچ</button>`}
-              <button class="btn-dark" style="padding:5px 9px;font-size:11px;" onclick="delAccount(${idx})">حذف</button>
-            </div>
-          </div>
-        `).join("");
+          </div>`;
+        }).join("");
       }
 
-      const respContainer = document.getElementById("respondersList");
-      if (!respList.length) {
-        respContainer.innerHTML = "";
+      const jobsEl = document.getElementById("jobsList");
+      if (!jobs.length) {
+        jobsEl.innerHTML = '<div class="small">تسکی ثبت نشده است.</div>';
       } else {
-        respContainer.innerHTML = respList.map((r) => `
-          <div class="job-card">
+        jobsEl.innerHTML = jobs.map(j => {
+          const modeLabel = j.mode === "forward" ? "فوروارد" : (j.mode === "reply" ? "ریپلای" : (j.mode === "auto_reply" ? "پاسخگو" : "ارسال پیام"));
+          const msgTag = j.mode === "reply" && j.msg_id ? ` | پیام #${j.msg_id}` : "";
+          const secVal = Number(j.delay_sec || (Number(j.speed_ms || 2000) / 1000));
+          const maxC = Number(j.max_count || 0);
+          const remC = maxC > 0 ? Math.max(0, maxC - Number(j.ok || 0)) : null;
+          const countTag = maxC > 0 ? ` | باقی‌مانده: <b style="color:var(--sky-hot);">${remC}</b> از ${maxC}` : " | نامحدود";
+          return `<div class="item">
             <div class="row" style="justify-content:space-between;">
-              <strong>پاسخگو #${r.id}: ${escapeHtml(r.target_user_name || r.target_user_id)}</strong>
-              <span>ارسالی: ${r.sent_count || 0}</span>
+              <div><b style="font-family:'Chakra Petch',sans-serif; color:var(--white);">#${esc(j.id)}</b> <b>[${modeLabel}]</b> — اکانت: <b style="color:var(--sky-hot);">${esc(j.acc_label || j.acc_key)}</b></div>
+              <div class="row" style="margin-top:0;">
+                <button type="button" class="mini ${j.running ? "btn-warn" : "btn-sky"}" onclick="ctrlJob('${esc(j.id)}','toggle')">${j.running ? "توقف" : "ادامه"}</button>
+                <button type="button" class="mini btn-red" onclick="ctrlJob('${esc(j.id)}','delete')">حذف</button>
+              </div>
             </div>
-            <div class="small-note">مقصد: ${escapeHtml(r.dest_raw)} | ارسال همزمان: ${r.burst_count || 1} | زمان: ${r.delay_sec}s | نامحدود | ${r.active ? "فعال" : "متوقف"}</div>
-            <div class="row" style="margin-top:8px;">
-              <button class="btn-soft" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','toggle')">${r.active ? "توقف" : "ادامه"}</button>
-              <button class="btn-dark" style="padding:5px 10px;font-size:11px;" onclick="responderCtrl('${r.id}','delete')">حذف</button>
-            </div>
-          </div>
-        `).join("");
+            <div>مقصد: ${esc((j.targets || []).join(", "))}${esc(msgTag)} | هر <b>${secVal}</b> ثانیه${countTag}</div>
+            <div>ارسال‌شده: <b style="color:var(--white);">${j.ok || 0}</b> | خطا: ${j.fail || 0}</div>
+            <div class="small">${esc(j.last_error ? `تلاش مجدد: ${j.last_error}` : (j.heal_state || "فعال روی سرور"))}</div>
+          </div>`;
+        }).join("");
       }
 
-      const jobsContainer = document.getElementById("jobsList");
-      if (!jobsList.length) {
-        jobsContainer.innerHTML = `<div class="small-note">تسکی ثبت نشده است.</div>`;
-      } else {
-        jobsContainer.innerHTML = jobsList.map((j) => `
-          <div class="job-card">
-            <div class="row" style="justify-content:space-between;">
-              <strong>#${j.id} (${escapeHtml(MODE_LABELS[j.mode] || j.mode)}) — ${escapeHtml(j.acc_label || j.acc_key || '')}</strong>
-              <span>موفق: ${j.ok || 0} | خطا: ${j.fail || 0}</span>
-            </div>
-            <div class="small-note">وضعیت: ${j.heal_state || ""} ${j.last_error ? "| " + j.last_error : ""}</div>
-            <div class="row" style="margin-top:8px;">
-              <button class="btn-soft" style="padding:5px 10px;font-size:11px;" onclick="jobCtrl('${j.id}','toggle')">${j.running ? "توقف" : "ادامه"}</button>
-              <button class="btn-dark" style="padding:5px 10px;font-size:11px;" onclick="jobCtrl('${j.id}','delete')">حذف</button>
-            </div>
-          </div>
-        `).join("");
+      const termEl = document.getElementById("serverTerminal");
+      if (termEl) {
+        termEl.textContent = logs.length ? logs.join("\n") : "[server] no logs yet...";
+        termEl.scrollTop = termEl.scrollHeight;
       }
-
-      const logs = s.server_logs || [];
-      document.getElementById("serverLogsBox").textContent = logs.length ? logs.join("\n") : "No logs yet.";
     }
 
     async function pollState() {
-      if (isBusyAuth) return;
+      if (isPolling) return;
+      isPolling = true;
       try {
-        const data = await apiGet("/api/state", 15000);
-        renderState(data);
-      } catch (_) {}
+        const t0 = performance.now();
+        const data = await api("/api/state");
+        const rtt = Math.max(1, Math.round(performance.now() - t0));
+        lastState = { ...lastState, ...data, ping: `${rtt} ms` };
+        document.getElementById("connDot").className = "dot on";
+        document.getElementById("connStatus").innerHTML = '<span id="connDot" class="dot on"></span>متصل به سرور تلگرام';
+        renderUI();
+      } catch (e) {
+        document.getElementById("connDot").className = "dot";
+        document.getElementById("connStatus").innerHTML = '<span id="connDot" class="dot"></span>در حال تلاش مجدد برای اتصال به سرور...';
+      } finally {
+        isPolling = false;
+      }
     }
 
-    document.getElementById("serverUrlInput").value = getServerBase();
-    document.getElementById("serverNotice").textContent = "سرور روی " + getServerBase() + " تنظیم شد.";
     pollState();
-    setInterval(pollState, 3000);
+    setInterval(pollState, 1500);
   </script>
 </body>
 </html>
